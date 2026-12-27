@@ -29,7 +29,6 @@ class TelegramSink {
     }
   }
 
-  // eslint-disable-next-line require-await
   async sendFile(chatId, filePath, opts = {}) {
     const fs = require('fs');
     if (!fs.existsSync(filePath)) return null;

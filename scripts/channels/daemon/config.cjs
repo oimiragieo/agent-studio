@@ -55,7 +55,6 @@ function loadDotenv(root) {
   }
 }
 
-// eslint-disable-next-line complexity
 function loadConfig(root) {
   loadDotenv(root);
 

@@ -1,4 +1,3 @@
-/* eslint-disable max-lines */
 /**
  * dispatcher.cjs — Event dispatcher
  *
@@ -112,7 +111,6 @@ class Dispatcher {
     return true; // Under limit
   }
 
-  // eslint-disable-next-line complexity
   async _handleEvent(event) {
     // Rate limiting — per-user throttle
     if (event.data?.chatId && !this._checkRateLimit(event.data.chatId)) {
@@ -212,7 +210,6 @@ class Dispatcher {
           const remaining = interview.questions.length - interview.currentRound;
           const sink = this.sinks[event.source];
           if (sink) {
-            // eslint-disable-next-line max-depth
             try {
               await sink.send(
                 chatId,

@@ -460,9 +460,9 @@ describe('TaskExecutor', () => {
   describe('executeParallelAsync', () => {
     it('3.13 — runs subtasks concurrently', async () => {
       const exec = new TaskExecutor({});
-      const startTimes = [];
+      let running = 0;
+      let mostAtOnce = 0;
       exec._claudeAsync = prompt => {
-        startTimes.push(Date.now());
         if (prompt.includes('Split this task')) {
           return {
             child: null,
@@ -470,20 +470,20 @@ describe('TaskExecutor', () => {
             cancel: () => {},
           };
         }
+        mostAtOnce = Math.max(mostAtOnce, ++running);
+        const finish = () => {
+          running--;
+          return `Done: ${prompt.slice(0, 20)}`;
+        };
         return {
           child: null,
-          promise: new Promise(r => setTimeout(() => r(`Done: ${prompt.slice(0, 20)}`), 20)),
+          promise: new Promise(r => setTimeout(() => r(finish()), 20)),
           cancel: () => {},
         };
       };
       const result = await exec.executeParallelAsync('fix all files');
       assert.ok(result.includes('Subtask 1'));
-      // All subtasks should have started close together (concurrent)
-      const subtaskStarts = startTimes.slice(1); // skip the split call
-      if (subtaskStarts.length >= 2) {
-        const spread = subtaskStarts[subtaskStarts.length - 1] - subtaskStarts[0];
-        assert.ok(spread < 50, `subtasks should start concurrently, spread was ${spread}ms`);
-      }
+      assert.equal(mostAtOnce, 3, 'every subtask should be running before the first one ends');
     });
   });
 });

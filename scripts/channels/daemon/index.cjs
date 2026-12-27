@@ -104,7 +104,7 @@ if (args.includes('--stop')) {
 }
 
 // ── Main Daemon ──────────────────────────────────────────────────────────────
-// eslint-disable-next-line require-await
+
 async function main() {
   fs.mkdirSync(RUNTIME, { recursive: true });
 
@@ -291,7 +291,6 @@ async function main() {
     req.on('end', () => callback(body));
   }
 
-  // eslint-disable-next-line complexity
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
 

@@ -1,7 +1,5 @@
 'use strict';
 
-/* eslint-disable max-lines -- comprehensive dispatcher test suite */
-
 const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { Dispatcher } = require('../../../scripts/channels/daemon/dispatcher.cjs');

@@ -22,14 +22,9 @@ describe('Dispatcher file attachment safety', () => {
       fs.writeFileSync(allowedFile, 'ok', 'utf8');
       fs.writeFileSync(blockedFile, 'secret', 'utf8');
 
-      const dispatcher = new Dispatcher(
-        { resolve: () => [] },
-        {},
-        {},
-        () => {},
-        null,
-        { projectRoot: root }
-      );
+      const dispatcher = new Dispatcher({ resolve: () => [] }, {}, {}, () => {}, null, {
+        projectRoot: root,
+      });
       const sink = {
         async sendFile(_chatId, filePath) {
           sent.push(filePath);
