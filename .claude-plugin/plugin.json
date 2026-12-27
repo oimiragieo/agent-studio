@@ -1,0 +1,21 @@
+{
+  "name": "agent-studio",
+  "version": "4.0.0",
+  "description": "Gates that stop real mistakes, memory that dreams, a skill picker, and a live model railway of your Claude Code sessions",
+  "author": {
+    "name": "oimiragieo",
+    "url": "https://github.com/oimiragieo"
+  },
+  "homepage": "https://github.com/oimiragieo/agent-studio",
+  "repository": "https://github.com/oimiragieo/agent-studio",
+  "license": "MIT",
+  "keywords": ["hooks", "safety", "memory", "skills", "agents", "visualization"],
+  "userConfig": {
+    "gates_off": {
+      "type": "string",
+      "title": "Gates to switch off",
+      "description": "Gate names separated by commas, for example: stall, sweep. Leave empty to keep all ten.",
+      "default": ""
+    }
+  }
+}
