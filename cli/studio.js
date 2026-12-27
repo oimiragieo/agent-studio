@@ -6,6 +6,7 @@ import { forget, harvest, learn } from '../src/dream.js';
 import { redact } from '../src/gates.js';
 import { listingCost, pick } from '../src/pick.js';
 import { replay, skillUse, transcripts } from '../src/replay.js';
+import { serve } from '../src/serve.js';
 import { shelves } from '../src/shelf.js';
 
 const HELP = `studio <command>
@@ -24,6 +25,9 @@ const HELP = `studio <command>
   learn <file>    check a proposed lesson against its evidence, then write it to memory
   forget <name>   undo a lesson that a dream wrote
 
+  yard            watch your sessions as a model railway, in the browser
+                    --port <n>        default 4175
+
   --json          machine-readable output`;
 
 const { values, positionals } = parseArgs({
@@ -33,6 +37,7 @@ const { values, positionals } = parseArgs({
     limit: { type: 'string', default: '8' },
     sessions: { type: 'string', default: '20' },
     project: { type: 'string' },
+    port: { type: 'string', default: '4175' },
     json: { type: 'boolean', default: false },
     help: { type: 'boolean', short: 'h', default: false },
   },
@@ -122,6 +127,11 @@ const commands = {
         ? `Wrote ${result.path}`
         : ['Not written:', ...result.objections.map(o => `  - ${o}`)].join('\n')
     );
+  },
+
+  async yard() {
+    const server = await serve({ port: Number(values.port), extra: values.from });
+    console.log(`The yard is open at http://localhost:${server.address().port}\nCtrl+C closes it.`);
   },
 
   forget() {

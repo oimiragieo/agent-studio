@@ -88,6 +88,8 @@ test('streams calls as they are appended, without what people said or any creden
 });
 
 test('a label is redacted before it is cut short', () => {
-  const text = label('Bash', { command: `${'x'.repeat(150)} ${token}` });
-  assert.ok(!text.includes('gh' + 'p_'));
+  const input = { command: `${'x'.repeat(150)} ${token}`, description: 'Fetch the list' };
+  assert.equal(label(input), 'Fetch the list');
+  assert.match(label(input, true), /^x{150}/);
+  assert.ok(!label(input, true).includes('gh' + 'p_'));
 });

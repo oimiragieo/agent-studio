@@ -26,7 +26,7 @@ export function events(lines) {
     } catch {
       return; // The first line of a tail is usually cut in half.
     }
-    const at = { line: index + 1, uuid: row.uuid, time: row.timestamp };
+    const at = { line: index + 1, uuid: row.uuid, time: row.timestamp, cwd: row.cwd };
     const content = row.message?.content;
     if (row.type === 'assistant' && Array.isArray(content)) {
       for (const block of content) {

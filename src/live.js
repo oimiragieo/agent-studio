@@ -7,9 +7,13 @@ import { events } from './transcript.js';
 
 const KB = 1024;
 
-/** A short name for what a call does. Transcripts are private, so say little and redact it. */
-export function label(tool, input = {}) {
+/**
+ * A short name for what a call does. Transcripts are private, so say little and redact it.
+ * A stopped command is shown as it was, any other by what Claude said it was for.
+ */
+export function label(input = {}, exact = false) {
   const what =
+    (exact ? undefined : input.command && input.description) ??
     input.command ??
     input.file_path ??
     input.notebook_path ??
@@ -24,7 +28,9 @@ export function label(tool, input = {}) {
 }
 
 function describe(event, session, history) {
-  const base = { session: session.session, project: session.project, time: event.time };
+  // The folder it runs in is a better name than the transcript's folder, which has lost its slashes.
+  const name = (event.cwd ?? session.project).split(/[\\/]/).pop();
+  const base = { session: session.session, name, time: event.time };
   if (event.kind === 'call') {
     const { tool, input, id } = event;
     const verdict = judge('PreToolUse', {
@@ -35,7 +41,7 @@ function describe(event, session, history) {
     });
     history.push({ tool, input, id });
     if (history.length > 8) history.shift();
-    return { ...base, kind: 'call', id, tool, label: label(tool, input), verdict };
+    return { ...base, kind: 'call', id, tool, label: label(input, Boolean(verdict)), verdict };
   }
   if (event.kind === 'result') {
     const call = history.find(c => c.id === event.id);
