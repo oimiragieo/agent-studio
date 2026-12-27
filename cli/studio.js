@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The studio command. Each verb prints something useful to a person; --json serves agents.
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { forget, harvest, learn } from '../src/dream.js';
 import { redact } from '../src/gates.js';
 import { listingCost, pick } from '../src/pick.js';
 import { replay, skillUse, transcripts } from '../src/replay.js';
@@ -17,6 +18,12 @@ const HELP = `studio <command>
   replay          what the gates would have stopped in your recent sessions
                     --sessions <n>    how many to read (default 20)
 
+  harvest         mistakes that recur across sessions, with evidence, for the dream skill
+                    --sessions <n>    how many to read (default 20)
+                    --project <name>  only this folder of ~/.claude/projects
+  learn <file>    check a proposed lesson against its evidence, then write it to memory
+  forget <name>   undo a lesson that a dream wrote
+
   --json          machine-readable output`;
 
 const { values, positionals } = parseArgs({
@@ -25,12 +32,14 @@ const { values, positionals } = parseArgs({
     from: { type: 'string', multiple: true, default: [] },
     limit: { type: 'string', default: '8' },
     sessions: { type: 'string', default: '20' },
+    project: { type: 'string' },
     json: { type: 'boolean', default: false },
     help: { type: 'boolean', short: 'h', default: false },
   },
 });
 const [command, ...words] = positionals;
 const print = (data, text) => console.log(values.json ? JSON.stringify(data, null, 2) : text());
+const recent = () => transcripts(Number(values.sessions), values.project);
 const clip = (text, width) => (text.length > width ? `${text.slice(0, width - 1)}…` : text);
 
 const commands = {
@@ -51,7 +60,7 @@ const commands = {
   },
 
   async census() {
-    const files = transcripts(Number(values.sessions));
+    const files = recent();
     const used = await skillUse(files);
     const all = shelves({ extra: values.from }).map(s => ({
       ...s,
@@ -77,7 +86,7 @@ const commands = {
   },
 
   async replay() {
-    const report = await replay(transcripts(Number(values.sessions)));
+    const report = await replay(recent());
     print(report, () => {
       const lines = [
         `${report.fires.length} stops in ${report.calls.toLocaleString('en')} tool calls and ${report.turns} turns, over ${report.sessions} sessions.`,
@@ -89,6 +98,35 @@ const commands = {
       }
       return lines.join('\n');
     });
+  },
+
+  async harvest() {
+    const found = await harvest(recent());
+    print(found, () =>
+      [
+        `${found.patterns.length} mistakes recur across ${found.sessions} sessions:`,
+        ...found.patterns
+          .slice(0, 15)
+          .map(p => `  ${p.sessions.length} sessions, ${p.times}×  ${clip(p.signature, 90)}`),
+        `\n${found.corrections.length} times someone had to correct the work:`,
+        ...found.corrections.slice(0, 10).map(c => `  “${clip(c.quote, 90)}”`),
+      ].join('\n')
+    );
+  },
+
+  async learn() {
+    const result = await learn(JSON.parse(readFileSync(words[0], 'utf8')));
+    if (!result.written) process.exitCode = 1;
+    print(result, () =>
+      result.written
+        ? `Wrote ${result.path}`
+        : ['Not written:', ...result.objections.map(o => `  - ${o}`)].join('\n')
+    );
+  },
+
+  forget() {
+    const path = forget(words[0]);
+    print({ path }, () => `Restored ${path}`);
   },
 };
 
