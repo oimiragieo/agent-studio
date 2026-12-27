@@ -118,10 +118,9 @@ test('an existing note is only replaced by someone who has read it, and can be r
   mkdirSync(memory, { recursive: true });
   const mine = '---\nname: quote-the-port\ndescription: mine\n---\n\nMy own words.\n';
   writeFileSync(note, mine);
-  writeFileSync(
-    join(memory, 'MEMORY.md'),
-    '# Notes\n\n- [Mine](quote-the-port.md) — mine\n- [B](b.md) — b\n'
-  );
+  // Mixed line endings and a hand-written title, as in real indexes.
+  const before = '# Notes\n\n- [Mine](quote-the-port.md) — mine\n- [B](b.md) — b\r\n';
+  writeFileSync(join(memory, 'MEMORY.md'), before);
 
   const first = await learn(lesson);
   assert.equal(readFileSync(note, 'utf8'), mine);
@@ -131,7 +130,7 @@ test('an existing note is only replaced by someone who has read it, and can be r
 
   forget('quote-the-port');
   assert.equal(readFileSync(note, 'utf8'), mine);
-  assert.match(index(), /— mine\n- \[B\]/);
+  assert.equal(index(), before);
 });
 
 test('forgetting leaves a note alone once someone has edited it', async () => {
