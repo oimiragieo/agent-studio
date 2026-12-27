@@ -7,11 +7,11 @@ import { claudeHome } from './home.js';
 import { calls, currentTurn, events } from './transcript.js';
 
 /** Session transcripts on this machine, newest first. */
-export function transcripts(limit = Infinity) {
+export function transcripts(limit = Infinity, only) {
   const root = join(claudeHome(), 'projects');
   const files = [];
   for (const project of readdirSync(root, { withFileTypes: true })) {
-    if (!project.isDirectory()) continue;
+    if (!project.isDirectory() || (only && project.name !== only)) continue;
     for (const name of readdirSync(join(root, project.name)))
       if (name.endsWith('.jsonl')) {
         const path = join(root, project.name, name);
