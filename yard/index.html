@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The yard</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%236e1423'/%3E%3Cpath d='M3 6h10v4H3z' fill='%23f6f4ec'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/yard/style.css" />
+    <script type="module" src="/yard/main.js"></script>
+  </head>
+  <body data-mode="line">
+    <canvas
+      id="stage"
+      aria-label="A model railway. Trains are Claude Code sessions, wagons are tool calls."
+    ></canvas>
+
+    <div id="lens" aria-hidden="true"></div>
+
+    <aside id="panel">
+      <section id="line" class="plate">
+        <h1>The Line</h1>
+        <p id="link" role="status">Connecting</p>
+        <ol id="board" aria-label="Latest tool calls"></ol>
+        <p>Each train is a session. Each wagon is a tool call:</p>
+        <ul id="legend"></ul>
+      </section>
+    </aside>
+
+    <div id="switches">
+      <button id="run" type="button">Trains running</button>
+      <button id="evening" type="button">Evening</button>
+    </div>
+    <div id="tip" hidden></div>
+  </body>
+</html>

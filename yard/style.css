@@ -1,0 +1,283 @@
+@font-face {
+  font-family: Cabin;
+  src: url('/yard/vendor/cabin.woff2') format('woff2');
+  font-weight: 400 700;
+}
+
+/* Station signs: vitreous enamel, one colour per place, white letters inside a white line. */
+:root {
+  --maroon: #6e1423;
+  --green: #0a4f3a;
+  --blue: #17407a;
+  --enamel: #f6f4ec;
+  --ink: #12161a;
+  --yellow: #f7c331;
+  --red: #c3261b;
+  --code: 'Cascadia Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+  font:
+    400 16px/1.45 Cabin,
+    'Gill Sans',
+    sans-serif;
+  accent-color: var(--yellow);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+body {
+  height: 100dvh;
+  overflow: hidden;
+  background: #131a26;
+  color: var(--enamel);
+}
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#stage:active {
+  cursor: grabbing;
+}
+
+/* A shallow depth of field is what makes a photograph of a model look like a model. */
+#lens,
+#lens::after {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  backdrop-filter: blur(2px);
+  mask: linear-gradient(#000, transparent 34%, transparent 76%, #000);
+}
+#lens::after {
+  content: '';
+  backdrop-filter: blur(5px);
+  mask: linear-gradient(#000, transparent 16%, transparent 90%, #000);
+}
+
+.plain #lens {
+  display: none;
+}
+
+#panel {
+  position: fixed;
+  inset: 24px auto 24px 24px;
+  width: min(400px, 36vw);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+.plate {
+  --plate: var(--maroon);
+  position: relative;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: rgb(255 255 255 / 0.5) transparent;
+  padding: 26px;
+  border-radius: 14px;
+  background: var(--plate);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.42);
+  outline: 2px solid var(--enamel);
+  outline-offset: -9px;
+  pointer-events: auto;
+}
+h1 {
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.plate p {
+  max-width: 60ch;
+  text-wrap: pretty;
+}
+h1 + p {
+  margin-top: 6px;
+}
+
+#board {
+  margin: 18px 0;
+  padding: 4px 0;
+  list-style: none;
+  border-radius: 6px;
+  background: var(--ink);
+  min-height: 336px;
+}
+#board li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  padding: 5px 12px 6px;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid #2a3037;
+}
+#board li:last-child {
+  border: 0;
+}
+#board time {
+  display: none;
+}
+#board b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#board .what {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  font: 12.5px/1.4 var(--code);
+  color: #c9cfd4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#board .status {
+  grid-row: 1;
+  grid-column: 2;
+  font-weight: 600;
+  color: #b9e6c9;
+}
+#board [data-tone='running'] .status {
+  color: var(--yellow);
+}
+#board [data-tone='failed'] .status {
+  color: #ff9d8f;
+}
+#board [data-tone='stopped'] .status {
+  padding: 0 8px;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+}
+
+#legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.94rem;
+}
+#legend li::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  height: 11px;
+  margin-right: 8px;
+  border-radius: 2px;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  background: var(--load);
+}
+[data-kind='coal'] {
+  --load: #17181a;
+}
+[data-kind='mail'] {
+  --load: #d8372c;
+}
+[data-kind='timber'] {
+  --load: #b57f49;
+}
+[data-kind='tank'] {
+  --load: #d9dde0;
+}
+[data-kind='coach'] {
+  --load: #0f7a5a;
+}
+[data-kind='van'] {
+  --load: #d9962f;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--enamel);
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 16px;
+  min-height: 42px;
+  cursor: pointer;
+}
+#switches {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 8px;
+}
+#switches button {
+  background: var(--ink);
+  color: var(--enamel);
+}
+#switches button::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #59626b;
+}
+#switches [aria-pressed='true']::before {
+  background: var(--yellow);
+}
+
+#tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: 324px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--enamel);
+  color: var(--ink);
+  pointer-events: none;
+}
+#tip code {
+  font: 12.5px/1.4 var(--code);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  #panel {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 48dvh;
+  }
+  .plate {
+    border-radius: 14px 14px 0 0;
+    padding: 22px;
+  }
+  h1 {
+    font-size: 1.8rem;
+  }
+  #board {
+    min-height: 0;
+  }
+  #board li:nth-child(n + 4) {
+    display: none;
+  }
+  #switches {
+    inset: 12px 12px auto auto;
+  }
+}
