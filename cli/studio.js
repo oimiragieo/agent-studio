@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// The studio command. Each verb prints something useful to a person; --json serves agents.
+import { statSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { redact } from '../src/gates.js';
+import { listingCost, pick } from '../src/pick.js';
+import { replay, skillUse, transcripts } from '../src/replay.js';
+import { shelves } from '../src/shelf.js';
+
+const HELP = `studio <command>
+
+  pick "<goal>"   the few skills that fit, from this project, your library and Agent Studio
+                    --from <folder>   also search another collection, such as a clone of ECC
+                    --limit <n>       at most this many (default 8)
+  census          what your installed skills cost, and which ones you really use
+                    --sessions <n>    how many recent sessions to read (default 20)
+  replay          what the gates would have stopped in your recent sessions
+                    --sessions <n>    how many to read (default 20)
+
+  --json          machine-readable output`;
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    from: { type: 'string', multiple: true, default: [] },
+    limit: { type: 'string', default: '8' },
+    sessions: { type: 'string', default: '20' },
+    json: { type: 'boolean', default: false },
+    help: { type: 'boolean', short: 'h', default: false },
+  },
+});
+const [command, ...words] = positionals;
+const print = (data, text) => console.log(values.json ? JSON.stringify(data, null, 2) : text());
+const clip = (text, width) => (text.length > width ? `${text.slice(0, width - 1)}…` : text);
+
+const commands = {
+  pick() {
+    const goal = words.join(' ');
+    if (!goal) throw new Error('Say what you want to make: studio pick "an online shop"');
+    for (const dir of values.from) statSync(dir);
+    const all = shelves({ extra: values.from });
+    const picks = pick(goal, all, { limit: Number(values.limit) });
+    print(picks, () =>
+      [
+        `${picks.length} of ${all.length} skills fit, for ${picks.reduce((n, p) => n + p.cost, 0)} tokens a session:`,
+        ...picks.map(
+          p => `\n  ${p.name}  (${p.shelf})\n    ${clip(p.description, 150)}\n    ${p.path}`
+        ),
+      ].join('\n')
+    );
+  },
+
+  async census() {
+    const files = transcripts(Number(values.sessions));
+    const used = await skillUse(files);
+    const all = shelves({ extra: values.from }).map(s => ({
+      ...s,
+      cost: listingCost(s),
+      used: used.get(s.name) ?? 0,
+    }));
+    const tokens = all.reduce((n, s) => n + s.cost, 0);
+    const idle = all.filter(s => !s.used).toSorted((a, b) => b.cost - a.cost);
+    print({ sessions: files.length, tokens, skills: all }, () =>
+      [
+        `${all.length} skills would take ${tokens.toLocaleString('en')} tokens to list in full.`,
+        'Claude Code trims a listing that is too long, so some of these may never be seen.',
+        `\nUsed in your last ${files.length} sessions:`,
+        ...all
+          .filter(s => s.used)
+          .toSorted((a, b) => b.used - a.used)
+          .slice(0, 12)
+          .map(s => `  ${String(s.used).padStart(5)}× ${s.name}`),
+        `\n${idle.length} were not used. The heaviest of those, in tokens:`,
+        ...idle.slice(0, 12).map(s => `  ${String(s.cost).padStart(5)}  ${s.name} (${s.shelf})`),
+      ].join('\n')
+    );
+  },
+
+  async replay() {
+    const report = await replay(transcripts(Number(values.sessions)));
+    print(report, () => {
+      const lines = [
+        `${report.fires.length} stops in ${report.calls.toLocaleString('en')} tool calls and ${report.turns} turns, over ${report.sessions} sessions.`,
+      ];
+      for (const [gate, fires] of Map.groupBy(report.fires, f => f.gate)) {
+        lines.push(`\n${gate} (${fires.length})`);
+        for (const f of fires.slice(0, 3))
+          lines.push(`  ${clip(redact(f.on ?? '').replace(/\s+/g, ' '), 110)}`);
+      }
+      return lines.join('\n');
+    });
+  },
+};
+
+if (values.help || !command) console.log(HELP);
+else if (!Object.hasOwn(commands, command)) {
+  console.error(`There is no "${command}".\n\n${HELP}`);
+  process.exitCode = 2;
+} else {
+  try {
+    await commands[command]();
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
