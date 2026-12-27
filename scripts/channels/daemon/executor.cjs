@@ -600,7 +600,7 @@ class TaskExecutor {
   /**
    * Send a task to the A2A server (router) for agent-based execution.
    */
-  // eslint-disable-next-line require-await
+
   async sendToRouter(prompt, agentType = 'developer') {
     return new Promise(resolve => {
       // Only forward cwd to the A2A router when it was explicitly provided.
@@ -663,7 +663,7 @@ class TaskExecutor {
   /**
    * Check if the A2A server is available.
    */
-  // eslint-disable-next-line require-await
+
   async isRouterAvailable() {
     return new Promise(resolve => {
       const req = http.get(`http://127.0.0.1:${this.a2aPort}/.well-known/agent.json`, res => {

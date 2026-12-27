@@ -20,7 +20,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HOOK = path.join(ROOT, '.claude', 'hooks', 'channels', 'telegram-start.cjs');
+const HOOK = path.join(__dirname, 'start.cjs');
 const RUNTIME = path.join(ROOT, '.claude', 'context', 'runtime');
 const PID_FILE = path.join(RUNTIME, 'channel-daemon.pid');
 const PORT = process.env.CHANNEL_DAEMON_PORT || 3101;

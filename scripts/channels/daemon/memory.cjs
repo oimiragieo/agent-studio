@@ -20,10 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { claudeSync } = require('./claude-cli.cjs');
-const {
-  calendarDaysBetween,
-  formatLocalDateKey,
-} = require('../../../.claude/lib/utils/calendar-days.cjs');
+const { calendarDaysBetween, formatLocalDateKey } = require('./calendar-days.cjs');
 
 const MAX_MESSAGES_PER_CHAT = 30;
 const MAX_CONTEXT_CHARS = 6000;
@@ -247,7 +244,7 @@ class DaemonMemory {
    * @param {boolean} force — skip the shouldDream gate
    * @returns {string|null} — result message or null if skipped
    */
-  // eslint-disable-next-line complexity
+
   dream(force = false) {
     if (!force && !this.shouldDream()) return null;
 
@@ -315,7 +312,6 @@ class DaemonMemory {
           // Phase 3: Consolidate — merge new facts
           const allFacts = new Set(existing.facts);
           for (const fact of facts) {
-            // eslint-disable-next-line max-depth
             if (!allFacts.has(fact)) {
               allFacts.add(fact);
               factsAdded++;

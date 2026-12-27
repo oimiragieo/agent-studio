@@ -46,8 +46,7 @@ node scripts/channels/telegram-ctl.cjs status
 node scripts/channels/telegram-ctl.cjs stop
 node scripts/channels/telegram-ctl.cjs restart
 
-# Via Claude Code skills
-/setup-telegram     # verify config
+
 /enable-telegram    # start daemon
 /disable-telegram   # stop daemon
 
@@ -229,6 +228,5 @@ daemon/
 └── sinks/
     └── telegram.cjs # Telegram delivery (sendMessage + sendDocument)
 
-telegram-relay.mjs   # MCP server (tools-only in main session)
 telegram-ctl.cjs     # CLI: start/stop/status/restart
 ```

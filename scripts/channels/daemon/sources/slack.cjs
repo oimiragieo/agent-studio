@@ -76,13 +76,12 @@ class SlackSource {
 
           // Process newest first, update timestamp
           for (const msg of result.messages.reverse()) {
-            // eslint-disable-next-line max-depth
             if (msg.subtype) continue; // Skip system messages
-            // eslint-disable-next-line max-depth
+
             if (msg.bot_id) continue; // Skip bot messages
 
             const userId = msg.user || '';
-            // eslint-disable-next-line max-depth
+
             if (!this.allowAll && !this.allowed.has(userId)) continue;
 
             this.lastTimestamp[channel] = msg.ts;

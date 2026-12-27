@@ -94,7 +94,6 @@ class TelegramSource {
     }
   }
 
-  // eslint-disable-next-line complexity
   async start() {
     this.running = true;
 
@@ -157,17 +156,17 @@ class TelegramSource {
           // Policy-aware access control
           if (!this.allowAll) {
             // 'disabled' policy: drop all DMs
-            // eslint-disable-next-line max-depth
+
             if (this.dmPolicy === 'disabled') continue;
             // 'allowlist' and 'pairing': check if user is in allowed set
-            // eslint-disable-next-line max-depth
+
             if (!this.allowed.has(senderId) && !this.allowed.has(senderUsername)) {
               // In pairing mode, let unrecognized users through so /pair can work
-              // eslint-disable-next-line max-depth
+
               if (this.dmPolicy === 'pairing') {
                 const text = (update.message.text || '').trim();
                 // Only allow /start and /pair commands from unknown users
-                // eslint-disable-next-line max-depth
+
                 if (!text.startsWith('/start') && !text.startsWith('/pair')) continue;
               } else {
                 continue;
@@ -183,23 +182,23 @@ class TelegramSource {
           if (update.message.voice) {
             attachmentFileId = update.message.voice.file_id;
             attachmentType = 'voice';
-            // eslint-disable-next-line max-depth
+
             if (!text) text = '[Voice message]';
           } else if (update.message.audio) {
             attachmentFileId = update.message.audio.file_id;
             attachmentType = 'audio';
-            // eslint-disable-next-line max-depth
+
             if (!text) text = '[Audio message]';
           } else if (update.message.document) {
             attachmentFileId = update.message.document.file_id;
             attachmentType = 'document';
-            // eslint-disable-next-line max-depth
+
             if (!text) text = `[Document: ${update.message.document.file_name || 'file'}]`;
           } else if (update.message.photo && update.message.photo.length > 0) {
             const best = update.message.photo[update.message.photo.length - 1];
             attachmentFileId = best.file_id;
             attachmentType = 'photo';
-            // eslint-disable-next-line max-depth
+
             if (!text) text = '[Photo]';
           }
 
@@ -230,7 +229,7 @@ class TelegramSource {
             timestamp: new Date().toISOString(),
           });
         }
-      } catch (_err) {
+      } catch {
         if (this.running) await this._sleep(5000);
       }
     }

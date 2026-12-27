@@ -11,10 +11,7 @@
  */
 'use strict';
 
-const {
-  calendarDaysBetween,
-  formatLocalDateKey,
-} = require('../../../../.claude/lib/utils/calendar-days.cjs');
+const { calendarDaysBetween, formatLocalDateKey } = require('../calendar-days.cjs');
 
 class TimerSource {
   constructor(config, dispatch, getLastActivityFn) {

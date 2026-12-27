@@ -36,7 +36,6 @@ class SlackSink {
     return result.ok ? result.ts : null;
   }
 
-  // eslint-disable-next-line require-await
   async _sendViaWebhook(text) {
     return new Promise((resolve, reject) => {
       const url = new URL(this.webhookUrl);

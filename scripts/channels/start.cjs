@@ -17,7 +17,7 @@ const fs = require('fs');
 const http = require('http');
 const { spawn } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..');
 const RUNTIME = path.join(ROOT, '.claude', 'context', 'runtime');
 const PID_FILE = path.join(RUNTIME, 'channel-daemon.pid');
 const DAEMON = path.join(ROOT, 'scripts', 'channels', 'daemon', 'index.cjs');

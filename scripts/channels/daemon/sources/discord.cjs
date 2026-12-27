@@ -74,7 +74,7 @@ class DiscordSource {
       const gateway = await discordApi(this.token, 'GET', '/gateway/bot');
       gatewayUrl = gateway.url;
     } catch (err) {
-      throw new Error(`Discord gateway fetch failed: ${err.message}`);
+      throw new Error(`Discord gateway fetch failed: ${err.message}`, { cause: err });
     }
 
     this._connect(gatewayUrl + '?v=10&encoding=json');

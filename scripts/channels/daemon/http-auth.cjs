@@ -17,7 +17,11 @@ function normalizePathname(pathname) {
 
 function isProtectedDaemonRoute(_method, pathname) {
   const normalized = normalizePathname(pathname);
-  return PROTECTED_PATHS.has(normalized) || normalized === '/webhook' || normalized.startsWith('/webhook/');
+  return (
+    PROTECTED_PATHS.has(normalized) ||
+    normalized === '/webhook' ||
+    normalized.startsWith('/webhook/')
+  );
 }
 
 function getDaemonApiToken(env = process.env) {

@@ -23,7 +23,7 @@ class CommandHandler {
   /**
    * Handle a / command. Returns true if handled, false if should pass to Claude.
    */
-  // eslint-disable-next-line complexity
+
   async handle(msgData) {
     const { text, chatId, messageId } = msgData;
     const parts = text.trim().split(/\s+/);
@@ -615,9 +615,9 @@ class CommandHandler {
           );
         }
         // Mission workflow preamble — injected as Pre-Research Context so the headless
-        // Claude session follows the formal SOP (mirrors .claude/workflows/start-mission.md).
+        // Claude session follows the formal SOP.
         const missionContext =
-          '**MISSION MODE — follow the start-mission workflow (.claude/workflows/start-mission.md):**\n' +
+          '**MISSION MODE:**\n' +
           '1. Context metadata — read CONTINUATION_PLAN.md / INVARIANTS.md / ANTI_GOALS.md if present.\n' +
           '2. Pre-flight — run `pnpm test` and `pnpm lint`. If broken, STOP and report.\n' +
           '3. Parallel scouting — dispatch read-only subagents to investigate coupled subsystems.\n' +
