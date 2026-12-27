@@ -141,13 +141,19 @@ export async function objections(p) {
 
 const indexLine = p => `- [${p.name}](${p.name}.md) — ${p.description}`;
 
+/** Set or remove one note's line in the index, and return the line it had. Other bytes stay. */
 function writeIndex(project, name, line) {
   const path = join(memory(project), 'MEMORY.md');
-  const kept = (read(path) ?? '# Memory\n').trimEnd().split('\n');
-  const at = kept.findIndex(l => l.includes(`](${name}.md)`));
-  if (at >= 0) kept.splice(at, 1, ...(line ? [line] : []));
-  else if (line) kept.push(line);
-  writeFileSync(path, kept.join('\n') + '\n');
+  const text = read(path) ?? '# Memory\n\n';
+  const own = new RegExp(`^(.*\\]\\(${name}\\.md\\).*)(\\r?\\n|$)`, 'm');
+  const old = own.exec(text)?.[1];
+  if (old)
+    writeFileSync(
+      path,
+      text.replace(own, (_, _line, end) => (line ? line + end : ''))
+    );
+  else if (line) writeFileSync(path, `${text}${text.endsWith('\n') ? '' : '\n'}${line}\n`);
+  return old;
 }
 
 export async function learn(p) {
@@ -159,7 +165,8 @@ export async function learn(p) {
   const text = `---\nname: ${p.name}\ndescription: ${JSON.stringify(p.description)}\nmetadata:\n  type: ${p.type}\n  sources: ${sources}\n---\n\n${p.body.trim()}\n`;
   mkdirSync(memory(p.project), { recursive: true });
   mkdirSync(studioHome(), { recursive: true });
-  // Ledger first: if the write then fails, the old text is already safe.
+  const listed = writeIndex(p.project, p.name, indexLine(p));
+  // Ledger before note: if that write fails, the old text is already safe.
   const { name, project, signature: shape } = p;
   const row = {
     time: new Date().toISOString(),
@@ -167,11 +174,11 @@ export async function learn(p) {
     project,
     signature: shape,
     before,
+    listed,
     after: sha(text),
   };
   appendFileSync(ledgerFile(), JSON.stringify(row) + '\n');
   writeFileSync(path, text);
-  writeIndex(project, name, indexLine(p));
   return { written: true, path };
 }
 
@@ -185,8 +192,7 @@ export function forget(name) {
     throw new Error(`${path} has changed since the dream wrote it, so it was left alone.`);
   if (row.before === undefined) rmSync(path);
   else writeFileSync(path, row.before);
-  const description = /^description: (.*)$/m.exec(row.before ?? '')?.[1].replace(/^"|"$/g, '');
-  writeIndex(row.project, name, description && indexLine({ name, description }));
+  writeIndex(row.project, name, row.listed);
   writeFileSync(
     ledgerFile(),
     rows
