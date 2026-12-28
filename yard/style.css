@@ -88,7 +88,9 @@ body {
   min-height: 0;
   overflow: auto;
   scrollbar-color: rgb(255 255 255 / 0.5) transparent;
-  padding: 26px;
+  padding: 19px;
+  /* As wide as the gap outside the white line, so that scrolled text stops at the line. */
+  border: 7px solid var(--plate);
   border-radius: 14px;
   background: var(--plate);
   box-shadow: 0 14px 34px rgb(0 0 0 / 0.42);
@@ -108,6 +110,178 @@ h1 {
 }
 h1 + p {
   margin-top: 6px;
+}
+
+nav {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  gap: 10px;
+}
+nav a {
+  --sign: var(--maroon);
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: var(--sign);
+  color: var(--enamel);
+  font-size: 1.06rem;
+  font-weight: 700;
+  text-decoration: none;
+  outline: 2px solid rgb(246 244 236 / 0.55);
+  outline-offset: -6px;
+}
+nav a[href='#box'],
+#box {
+  --sign: var(--green);
+  --plate: var(--green);
+}
+nav a[href='#depot'],
+#depot {
+  --sign: var(--blue);
+  --plate: var(--blue);
+}
+nav a:hover {
+  outline-color: var(--enamel);
+}
+nav a[aria-current] {
+  background: var(--enamel);
+  color: var(--sign);
+  outline-color: var(--sign);
+}
+nav a:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+h2 {
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+#score {
+  margin-top: 18px;
+  font-weight: 600;
+  color: var(--yellow);
+}
+#manifest {
+  margin: 6px 0 0;
+  padding: 14px;
+  max-height: 190px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--ink);
+  font: 15px/1.5 var(--code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#given:not(:empty) {
+  margin-top: 8px;
+}
+#levers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+#levers button {
+  min-height: 60px;
+  font-size: 1.12rem;
+}
+#stop {
+  background: var(--red);
+  color: #fff;
+}
+#outcome {
+  margin-top: 16px;
+}
+#outcome p {
+  margin-top: 6px;
+}
+#outcome .aside:has(+ #programs:empty) {
+  display: none;
+}
+#programs {
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+  font: 13px/1.5 var(--code);
+}
+#programs li {
+  padding: 3px 10px;
+  margin-bottom: 3px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.28);
+  overflow-wrap: anywhere;
+}
+#next {
+  width: 100%;
+  margin-top: 14px;
+}
+
+form {
+  margin-top: 22px;
+}
+form label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.field {
+  display: flex;
+  gap: 8px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--enamel);
+  caret-color: var(--yellow);
+  font: inherit;
+}
+#command {
+  font: 14px var(--code);
+}
+#examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+#examples button {
+  padding: 5px 12px;
+  min-height: 34px;
+  background: rgb(0 0 0 / 0.28);
+  color: var(--enamel);
+  font-weight: 500;
+}
+#sum:not(:empty) {
+  margin-top: 18px;
+}
+#picks {
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+#picks li {
+  padding: 10px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+}
+#picks b {
+  overflow-wrap: anywhere;
+}
+#picks p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.94rem;
+}
+#picks small {
+  font-size: 0.88rem;
+  color: #c6d6ee;
 }
 
 #board {
@@ -266,7 +440,7 @@ button {
   }
   .plate {
     border-radius: 14px 14px 0 0;
-    padding: 22px;
+    padding: 15px;
   }
   h1 {
     font-size: 1.8rem;
@@ -277,7 +451,21 @@ button {
   #board li:nth-child(n + 4) {
     display: none;
   }
+  nav {
+    inset: 12px 12px auto;
+    gap: 6px;
+  }
+  nav a {
+    flex: 1;
+    padding: 12px 6px;
+    font-size: 0.95rem;
+    text-align: center;
+  }
   #switches {
-    inset: 12px 12px auto auto;
+    inset: 70px 12px auto auto;
+  }
+  #switches button {
+    padding: 6px 12px;
+    font-size: 0.88rem;
   }
 }

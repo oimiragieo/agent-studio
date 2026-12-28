@@ -2,6 +2,7 @@
 import { flap } from './flaps.js';
 import { practice } from './practice.js';
 import { main } from './scenery.js';
+import { play } from './sound.js';
 import { KINDS, kindOf } from './stock.js';
 import { Siding, SPEED, Train } from './trains.js';
 
@@ -12,7 +13,6 @@ export function createLine(world, $) {
   const trains = new Map();
   const siding = new Siding(world);
   const board = $('#board');
-  const tip = $('#tip');
   let phase = 0;
   let running = true;
   let shown = true;
@@ -38,6 +38,7 @@ export function createLine(world, $) {
       const slot = COLORS.findIndex((_, i) => ![...trains.values()].some(t => t.slot === i));
       train = new Train(world, COLORS[slot], phase - (slot * main.length) / COLORS.length);
       train.slot = slot;
+      train.engine.visible = shown;
       trains.set(event.session, train);
     }
     train.heard = performance.now();
@@ -81,7 +82,8 @@ export function createLine(world, $) {
       w.setState('running');
       if (event.verdict) {
         announce(event, `Stopped: ${event.verdict.gate}`, 'stopped');
-        world.signal.danger = shown;
+        if (shown) world.signal.danger = true;
+        if (shown && !event.past) play('lever');
         signalFor = 4;
         setTimeout(
           () => {
@@ -128,28 +130,19 @@ export function createLine(world, $) {
     stopPractice = practice(hear);
   };
 
-  const wagons = () => [...[...trains.values()].flatMap(t => t.wagons), ...siding.wagons];
-  $('#stage').addEventListener('pointermove', e => {
-    let hit = shown && !e.buttons && world.pick(e, wagons())?.object;
-    while (hit && !hit.event) hit = hit.parent;
-    tip.hidden = !hit;
-    if (!hit) return;
-    const { name, tool, label, verdict } = hit.event;
-    tip.replaceChildren(
-      Object.assign(document.createElement('b'), { textContent: `${tool} in ${name}` }),
-      Object.assign(document.createElement('code'), { textContent: label }),
-      ...(verdict ? [Object.assign(document.createElement('p'), { textContent: verdict.why })] : [])
-    );
-    tip.style.translate = `${Math.min(e.clientX + 16, innerWidth - 340)}px ${Math.min(e.clientY + 16, innerHeight - 140)}px`;
-  });
-
   return {
     show(on) {
       shown = on;
-      if (!on) tip.hidden = true;
-      world.signal.danger = false;
+      if (on) world.signal.danger = false;
       siding.show(on);
       for (const t of trains.values()) for (const v of [t.engine, ...t.wagons]) v.visible = on;
+    },
+    /** The call under the pointer, for the tooltip. */
+    at(event) {
+      const wagons = [...[...trains.values()].flatMap(t => t.wagons), ...siding.wagons];
+      let hit = world.pick(event, wagons)?.object;
+      while (hit && !hit.event) hit = hit.parent;
+      return hit?.event;
     },
     run(on) {
       running = on;

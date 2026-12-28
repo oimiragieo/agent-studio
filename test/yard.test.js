@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../yard/vendor/three.js';
+import { judge } from '../src/gates.js';
+import { DECK } from '../yard/deck.js';
 import { KINDS, kindOf, wagon } from '../yard/stock.js';
 import { Route } from '../yard/track.js';
 
@@ -48,4 +50,13 @@ test('a wagon stays cheap to draw, and wagons of a kind share their geometry', (
     one.setState('failed');
     assert.equal(two.state, undefined);
   }
+});
+
+test('the deck agrees with the gates: a card has a note exactly when nothing stops it', () => {
+  for (const { command, note } of DECK) {
+    const facts = { tool: 'Bash', input: { command }, uncommitted: () => 3 };
+    assert.equal(judge('PreToolUse', facts) === undefined, Boolean(note), command);
+  }
+  for (const safe of [true, false])
+    assert.ok(DECK.filter(c => Boolean(c.note) === safe).length >= 5);
 });
