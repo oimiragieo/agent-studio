@@ -34,6 +34,8 @@ They read a command the way a shell does, so `echo "rm -rf /"` is fine and `cd /
 
 Switch any off in the plugin's settings, under `gates_off`. To see what they would have stopped in your recent sessions, run `studio replay`.
 
+When a long conversation is summarised, the same hook hands Claude what a summary tends to lose: your own words, including what you typed while it was working, the files it changed, and the calls that are still failing. That takes no model call.
+
 ## Skills
 
 | Say                                    | What happens                                                                                                         |

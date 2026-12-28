@@ -3,7 +3,7 @@ import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { judge, redact } from './gates.js';
 import { claudeHome } from './home.js';
-import { calls, currentTurn, events } from './transcript.js';
+import { SPOKEN, calls, currentTurn, events } from './transcript.js';
 
 /** Session transcripts on this machine, newest first. */
 export function transcripts(limit = Infinity, only) {
@@ -46,8 +46,7 @@ export async function* turns(path) {
   let line = 0;
   for await (const text of linesOf(path)) {
     line++;
-    // Cheap filter first: most of a transcript is bookkeeping rows.
-    if (!text.includes('"type":"user"') && !text.includes('"type":"assistant"')) continue;
+    if (!SPOKEN.test(text)) continue;
     const found = events([text]).map(e => ({ ...e, line }));
     if (found.some(e => e.kind === 'user') && batch.length) {
       yield batch;
@@ -74,11 +73,11 @@ export async function search(phrase, files, limit = 20) {
     for await (const row of linesOf(path)) {
       line++;
       if (here === 3) break;
-      if (!/"type":"(user|assistant)"/.test(row)) continue;
+      if (!SPOKEN.test(row)) continue;
       const lower = row.toLowerCase();
       if (!raw.every(w => lower.includes(w))) continue;
       for (const { kind, text, time } of events([row])) {
-        if (kind !== 'user' && kind !== 'text') continue;
+        if (!/^(user|aside|text)$/.test(kind)) continue;
         const at = text.toLowerCase().indexOf(words[0]);
         if (!words.every(w => text.toLowerCase().includes(w))) continue;
         // Redact before cutting: half a credential no longer looks like one.
@@ -91,7 +90,7 @@ export async function search(phrase, files, limit = 20) {
           session,
           line,
           time,
-          who: kind === 'user' ? 'person' : 'claude',
+          who: kind === 'text' ? 'claude' : 'person',
           quote,
         });
         if (hits.length === limit) return hits;
