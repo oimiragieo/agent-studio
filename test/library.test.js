@@ -63,6 +63,10 @@ const ASKED = {
   'a chatbot that answers from our documents': 'retrieval',
   'write a better prompt': 'prompting',
   'connect Claude to our API': 'mcp-server',
+  'make a 3D browser game': 'games',
+  'teach kids fractions': 'learning-experience',
+  'a presentation for investors': 'slides',
+  'an iPhone app': 'mobile-app',
 };
 
 // Claude is shown five and chooses, so near the top is found.
