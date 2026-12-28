@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// The one hook process. Reads a Claude Code hook payload on stdin, asks the gates, answers.
+// The one hook process. Reads a Claude Code hook payload on stdin, asks the gates or the memory, answers.
 // It fails open: an unreadable payload or a crash must never stop someone's work.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { judge } from '../src/gates.js';
 import { studioHome } from '../src/home.js';
 import { tail } from '../src/tail.js';
@@ -101,11 +101,27 @@ function stop(payload, onError) {
   return { decision: 'block', reason: `[${verdict.gate}] ${verdict.why} ${verdict.fix}` };
 }
 
+/** Notes are rarely opened unprompted, so bring the lesson to the moment its error returns. */
+async function postToolUseFailure(payload) {
+  const { recall } = await import('../src/dream.js');
+  const project = basename(dirname(payload.transcript_path ?? ''));
+  const lesson = recall(payload.tool_name, payload.error, project);
+  if (!lesson) return;
+  record({ recall: lesson.name, tool: payload.tool_name });
+  return {
+    hookSpecificOutput: {
+      hookEventName: 'PostToolUseFailure',
+      additionalContext: `This error has come up in earlier sessions. What they learned: ${lesson.description} (${lesson.path})`,
+    },
+  };
+}
+
+const HANDLERS = { PreToolUse: preToolUse, PostToolUseFailure: postToolUseFailure, Stop: stop };
+
 try {
   const payload = JSON.parse(readFileSync(0, 'utf8'));
   const onError = (gate, error) => record({ gate, decision: 'error', error: error.message });
-  const handler = { PreToolUse: preToolUse, Stop: stop }[payload.hook_event_name];
-  const answer = handler?.(payload, onError);
+  const answer = await HANDLERS[payload.hook_event_name]?.(payload, onError);
   if (answer) process.stdout.write(JSON.stringify(answer));
 } catch (error) {
   record({ gate: 'process', decision: 'error', error: error.message });

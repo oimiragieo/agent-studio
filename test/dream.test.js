@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
-import { forget, harvest, learn, signature } from '../src/dream.js';
+import { forget, harvest, learn, recall, signature } from '../src/dream.js';
 import { transcripts } from '../src/replay.js';
 
 const home = mkdtempSync(join(tmpdir(), 'studio-dream-'));
@@ -69,6 +69,9 @@ beforeEach(() => {
 test('one mistake in different places has one signature', () => {
   assert.equal(signature('Bash', ERROR(1)), signature('Bash', ERROR(2)));
   assert.equal(signature('Bash', 'Exit code 1'), undefined);
+  assert.equal(signature('Bash', ERROR(1)), signature('PowerShell', ERROR(1)));
+  const thrown = 'serve.js:3\nif (!ok) throw new Error(why);\n\nTypeError: ok is not a function\n';
+  assert.equal(signature('Bash', thrown), 'Shell: TypeError: ok is not a function');
 });
 
 test('a harvest counts separate sessions of one project, and not copies of a session', async () => {
@@ -145,7 +148,18 @@ test('a new note is gone again after forgetting it', async () => {
   await learn(lesson);
   forget('quote-the-port');
   assert.ok(!existsSync(note));
-  assert.doesNotMatch(index(), /quote-the-port/);
+  assert.ok(!existsSync(join(memory, 'MEMORY.md')));
+});
+
+test('a lesson comes back with its own error, in its own project, while the note exists', async () => {
+  assert.equal(recall('Bash', ERROR(9), 'app'), undefined);
+  await learn(lesson);
+  assert.equal(recall('Bash', ERROR(9), 'app').description, lesson.description);
+  assert.equal(recall('Bash', 'Error: disk is full', 'app'), undefined);
+  assert.equal(recall('Bash', ERROR(9), 'other'), undefined);
+  assert.equal(recall('Bash', undefined, 'app'), undefined);
+  forget('quote-the-port');
+  assert.equal(recall('Bash', ERROR(9), 'app'), undefined);
 });
 
 test('the next harvest says when a lesson did not take', async () => {
