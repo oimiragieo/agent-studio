@@ -341,6 +341,9 @@ input {
 #trains button {
   padding: 6px 13px 6px 10px;
   min-height: 38px;
+  /* Whole, because the end of a name can be all that differs. */
+  overflow-wrap: anywhere;
+  text-align: left;
   background: rgb(0 0 0 / 0.3);
   color: var(--enamel);
 }
@@ -361,6 +364,13 @@ input {
 }
 #rides {
   margin-top: 16px;
+}
+#rides:has(+ #trains:empty) {
+  display: none;
+}
+#board:empty {
+  min-height: 0;
+  padding: 0;
 }
 #board [data-tone='running'] .status {
   color: var(--yellow);

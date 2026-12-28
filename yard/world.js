@@ -189,11 +189,14 @@ export function createWorld(canvas) {
     const k = still ? 1 : 1 - Math.exp(-dt * 2.6);
     const to = ridden ? rideView(ridden) : view;
     eye.at.lerp(c3.set(...to.at), k);
-    for (const key of ['far', 'tilt']) eye[key] += (to[key] - eye[key]) * k;
+    // A narrow window has to stand further back. The Line needs all of it, or trains are cut off.
+    const wide = Math.max(1, 1.62 / camera.aspect);
+    const back = to === VIEWS.line ? wide : Math.min(wide, 1.35);
+    eye.far += (to.far * back - eye.far) * k;
+    eye.tilt += (to.tilt - eye.tilt) * k;
     // The short way round, or the camera would spin once for every lap ridden.
     eye.turn += Math.atan2(Math.sin(to.turn - eye.turn), Math.cos(to.turn - eye.turn)) * k;
-    const wide = Math.max(1, 1.62 / camera.aspect);
-    const far = eye.far * nudge.zoom * Math.min(wide, 1.35);
+    const far = eye.far * nudge.zoom;
     const tilt = THREE.MathUtils.clamp(eye.tilt + nudge.tilt, 0.25, 1.42);
     camera.position.setFromSphericalCoords(far, tilt, eye.turn + nudge.turn).add(eye.at);
     if (shake > 0.01) {
@@ -291,7 +294,6 @@ export function createWorld(canvas) {
     },
     look(name) {
       view = VIEWS[name];
-      ridden = undefined;
       Object.assign(nudge, { turn: 0, tilt: 0, zoom: 1 });
     },
     setInset(next) {

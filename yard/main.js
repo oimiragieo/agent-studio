@@ -27,6 +27,8 @@ function start() {
     world.look(here);
   };
   addEventListener('hashchange', visit);
+  // The address does not change when you are already there.
+  $('nav a[href="#line"]').addEventListener('click', () => line.ride());
 
   const tip = $('#tip');
   const stage = $('#stage');
@@ -52,21 +54,37 @@ function start() {
     return found;
   }
   let pressed;
-  stage.addEventListener('pointerdown', event => (pressed = event));
+  let dragged = false;
+  // Without a mouse to leave, a tip lasts until the next press or key, or a change of place.
+  for (const next of ['pointerdown', 'keydown', 'hashchange'])
+    addEventListener(next, () => (tip.hidden = true), true);
+  stage.addEventListener('pointerdown', event => {
+    pressed = event;
+    dragged = false;
+  });
   stage.addEventListener('pointermove', event => {
-    if (event.buttons) tip.hidden = true;
-    else if (event.pointerType === 'mouse') point(event);
+    if (event.buttons) {
+      tip.hidden = true;
+      // A drag from the panel has no press here.
+      dragged ||=
+        pressed && Math.hypot(event.clientX - pressed.clientX, event.clientY - pressed.clientY) > 6;
+    } else if (event.pointerType === 'mouse') point(event);
   });
   stage.addEventListener('click', event => {
     // A drag turns the camera and also ends in a click.
-    if (Math.hypot(event.clientX - pressed.clientX, event.clientY - pressed.clientY) > 6) return;
+    if (dragged) return;
     const found = point(event);
-    if (found?.session && here === 'line') line.ride(found.session);
+    if (!found?.session || here !== 'line') return;
+    line.ride(found.session);
+    // The camera moves off, but why a wagon was stopped is still worth reading.
+    if (!found.verdict) tip.hidden = true;
   });
   stage.addEventListener('pointerleave', event => {
     if (event.pointerType === 'mouse') tip.hidden = true;
   });
-  addEventListener('keydown', event => event.key === 'Escape' && line.ride());
+  addEventListener('keydown', event => {
+    if (event.key === 'Escape' && here === 'line') line.ride();
+  });
 
   const small = matchMedia('(max-width: 760px)');
   const panel = $('#panel');

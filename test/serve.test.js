@@ -4,7 +4,7 @@ import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { label } from '../src/live.js';
+import { folder, label } from '../src/live.js';
 import { serve } from '../src/serve.js';
 
 const home = mkdtempSync(join(tmpdir(), 'studio-serve-'));
@@ -85,6 +85,11 @@ test('streams calls as they are appended, without what people said or any creden
   assert.equal(sent[3].verdict.gate, 'wipe');
   assert.doesNotMatch(raw, /private request/);
   assert.ok(!raw.includes(token.slice(0, 12)));
+});
+
+test('a session is named after its folder, or the drive when it has none', () => {
+  const names = { 'C:\\dev\\shop': 'shop', '/home/me/shop/': 'shop', 'C:\\': 'C:', '/': '/' };
+  for (const [cwd, name] of Object.entries(names)) assert.equal(folder(cwd), name);
 });
 
 test('a label is redacted before it is cut short', () => {

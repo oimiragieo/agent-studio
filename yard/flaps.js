@@ -5,6 +5,7 @@ const GLYPHS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-./';
 
 export function flap(element, text) {
   clearInterval(element.flapping);
+  element.removeAttribute('aria-label');
   const old = element.textContent;
   if (old === text) return;
   if (still || document.hidden) {
