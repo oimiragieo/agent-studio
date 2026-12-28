@@ -263,3 +263,38 @@ test('codes that would act on a terminal are gone, and cannot hide a credential'
   assert.equal(redact(githubToken.slice(0, 9) + esc + '[0m' + githubToken.slice(9)), '[redacted]');
   assert.equal(redact('one\n\ttwo'), 'one\n\ttwo');
 });
+
+test('proof has to be newer than the last change to the code', () => {
+  const ran = { tool: 'Bash', input: { command: 'pnpm test' }, result: '12 passed' };
+  const edit = file_path => ({ tool: 'Edit', input: { file_path } });
+  const said = (...tools) => verdict(stop('Done. All tests pass.', tools));
+  assert.equal(said(ran, edit('src/a.js')), 'unproven:deny');
+  assert.match(stop('All tests pass.', [ran, edit('C:\\x\\a.js')]).why, /a\.js changed after/);
+  assert.equal(said(edit('src/a.js'), ran), 'pass');
+  assert.equal(said(ran, edit('README.md')), 'pass');
+  assert.equal(said(ran, { ...edit('src/a.js'), failed: true }), 'pass');
+  assert.equal(said({ ...ran, result: '1 failing', failed: true }), 'unproven:deny');
+});
+
+test('what was sent without an answer is looked at before it is sent again', () => {
+  const sent = (tool, input) => ({ tool, input });
+  const again = (call, result, ...between) =>
+    verdict(judge('PreToolUse', { ...call, history: [{ ...call, result }, ...between] }));
+  const pr = sent('Bash', { command: 'gh pr create --title x' });
+  const mail = sent('mcp__mail__gmail_send_message', { to: 'a' });
+  const late = 'Command timed out after 2m 0.0s';
+  assert.equal(again(pr, late), 'resend:ask');
+  assert.equal(again(mail, 'Error: socket hang up'), 'resend:ask');
+  assert.equal(again(pr, late, sent('Bash', { command: 'gh pr list' })), 'pass');
+  assert.equal(again(pr, 'title is too long'), 'pass');
+  for (const command of ['pnpm test', 'git push', 'gh pr view 3', 'curl -d x http://localhost:80'])
+    assert.equal(again(sent('Bash', { command }), late), 'pass', command);
+});
+
+test('names that Windows cannot hold are refused there', () => {
+  for (const name of ['nul', 'aux.ts', 'src\\con.md', 'notes: today.md'])
+    assert.equal(verdict(write('C:\\x\\' + name, '', 'win32')), 'namespace:deny', name);
+  for (const name of ['null.js', 'console.ts', 'auxiliary.ts'])
+    assert.equal(verdict(write('C:\\x\\' + name, '', 'win32')), 'pass', name);
+  assert.equal(verdict(write('/x/aux.ts', '', 'linux')), 'pass');
+});

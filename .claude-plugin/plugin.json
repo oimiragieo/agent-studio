@@ -14,7 +14,7 @@
     "gates_off": {
       "type": "string",
       "title": "Gates to switch off",
-      "description": "Gate names separated by commas, for example: stall, sweep. Leave empty to keep all eleven.",
+      "description": "Gate names separated by commas, for example: stall, sweep. Leave empty to keep all twelve.",
       "default": ""
     }
   }
