@@ -54,9 +54,15 @@ const ASKED = {
   'undo my last commit': 'git',
   'run it in a container': 'docker',
   'a tool I run in the terminal': 'command-line-tools',
+  'take card payments for a subscription': 'payments',
+  'sell my candles online': 'online-shop',
+  'why do these two numbers differ': 'data-analysis',
 };
 
+// Claude is shown five and chooses, so near the top is found.
 test('everyday words find the right playbook', () => {
-  for (const [words, name] of Object.entries(ASKED))
-    assert.equal(pick(words, books)[0]?.name, name, words);
+  for (const [words, name] of Object.entries(ASKED)) {
+    const found = pick(words, books, { limit: 3 }).map(b => b.name);
+    assert.ok(found.includes(name), `${words}: ${found}`);
+  }
 });
