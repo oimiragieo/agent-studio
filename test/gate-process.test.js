@@ -17,7 +17,7 @@ function hook(payload, env = {}) {
   const run = spawnSync(process.execPath, [GATE], {
     input,
     encoding: 'utf8',
-    env: { ...process.env, STUDIO_HOME: dir, ...env },
+    env: { ...process.env, STUDIO_HOME: dir, TEMP: dir, TMPDIR: dir, ...env },
   });
   assert.equal(run.status, 0, run.stderr);
   return run.stdout ? JSON.parse(run.stdout) : undefined;
