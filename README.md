@@ -34,12 +34,12 @@ Switch any off in the plugin's settings, under `gates_off`. To see what they wou
 
 ## Skills
 
-| Say                                    | What happens                                                                          |
-| -------------------------------------- | ------------------------------------------------------------------------------------- |
-| `/agent-studio:yard`                   | Opens the railway: live sessions, a game against the gates, and your skills as crates |
-| `/agent-studio:pick an online shop`    | Finds the few skills that fit, in your library or a collection such as ECC            |
-| `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence      |
-| `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                   |
+| Say                                    | What happens                                                                                             |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `/agent-studio:yard`                   | Opens the railway: live sessions to ride along with, a game against the gates, and your skills as crates |
+| `/agent-studio:pick an online shop`    | Finds the few skills that fit, in your library or a collection such as ECC                               |
+| `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence                         |
+| `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                                      |
 
 ## Agents
 

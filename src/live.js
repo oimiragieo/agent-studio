@@ -27,9 +27,12 @@ export function label(input = {}, exact = false) {
   return redact(what).replace(/\s+/g, ' ').trim().slice(0, 160);
 }
 
+/** The last part of a path. The root has none, so it is its own name. */
+export const folder = path => path.split(/[\\/]/).filter(Boolean).pop() ?? path;
+
 function describe(event, session, history) {
   // The folder it runs in is a better name than the transcript's folder, which has lost its slashes.
-  const name = (event.cwd ?? session.project).split(/[\\/]/).pop();
+  const name = folder(event.cwd ?? session.project);
   const base = { session: session.session, name, time: event.time };
   if (event.kind === 'call') {
     const { tool, input, id } = event;
