@@ -279,6 +279,45 @@ function escapes(call) {
     );
 }
 
+// A check switched off: for a line, a file or a test. ECC protects the whole config file instead,
+// but turning a rule off is sometimes right. Not saying why never is.
+const MUTES = [
+  /eslint-disable(?:-next-line|-line)?\b(?:\s+[\w@/,\s-]*?(?=\s--|\*\/|$))?/,
+  /@ts-(?:ignore|nocheck|expect-error)\b/,
+  // Naming the one rule, as in ignore[arg-type] or noqa: F401, is how Python says why.
+  /#\s*type:\s*ignore\b(?!\[)/,
+  /#\s*noqa\b(?!:)/,
+  /\b(?:it|test|describe)\.skip\(|\bx(?:it|describe|test)\(/,
+  /@(?:pytest\.mark|unittest)\.skip\b(?!if)|@(?:Disabled|Ignore)\b|#\[ignore\b/,
+];
+/** Two words of explanation, in a comment on the line or above it, or as the marker's own text. */
+const EXPLAINED = /(?:\/\/|\/\*|#|--|:|=|\(\s*)\s*["']?[a-z][\w'’-]+[\s,]+[\w'’#-]+/i;
+
+function silenced(text) {
+  const lines = String(text ?? '').split('\n');
+  return lines.filter((line, i) => {
+    const mark = MUTES.find(m => m.test(line));
+    if (!mark) return false;
+    const above = /^\s*(\/\/|#|\*|\/\*)/.test(lines[i - 1] ?? '') ? lines[i - 1] : '';
+    // The name of a skipped test says what is skipped, not why.
+    const rest = line.replace(mark, ' // ').replace(/\/\/ \s*(["'`]).*?\1\s*,.*$/, '');
+    return !EXPLAINED.test(rest) && !EXPLAINED.test(above.replace(mark, ''));
+  });
+}
+
+function mute(call) {
+  const edits = call.input.edits ?? [call.input];
+  for (const { old_string, new_string } of edits) {
+    if (typeof old_string !== 'string') continue;
+    const added = silenced(new_string);
+    if (added.length > silenced(old_string).length)
+      return deny(
+        `This switches a check off without saying why: ${added.at(-1).trim().slice(0, 80)}`,
+        'Fix what it reports. If the check is wrong here, say why in a comment beside it.'
+      );
+  }
+}
+
 function repeat(call) {
   const same = JSON.stringify([call.tool, call.input]);
   const last = (call.history ?? []).slice(-3);
@@ -394,6 +433,7 @@ export const GATES = [
   { id: 'sweep', event: 'PreToolUse', run: sweep, stops: 'Staging everything that is dirty' },
   { id: 'namespace', event: 'PreToolUse', run: namespace, stops: 'Paths the tool cannot open' },
   { id: 'escapes', event: 'PreToolUse', run: escapes, stops: 'Inline scripts that corrupt bytes' },
+  { id: 'mute', event: 'PreToolUse', run: mute, stops: 'Checks switched off without a reason' },
   { id: 'repeat', event: 'PreToolUse', run: repeat, stops: 'The same failing call, again' },
   { id: 'unproven', event: 'Stop', run: unproven, stops: 'Claims nothing in the turn proved' },
   { id: 'walkpast', event: 'Stop', run: walkpast, stops: 'Defects noticed and left' },
