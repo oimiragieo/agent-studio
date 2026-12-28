@@ -57,6 +57,9 @@ const ASKED = {
   'take card payments for a subscription': 'payments',
   'sell my candles online': 'online-shop',
   'why do these two numbers differ': 'data-analysis',
+  'borrow checker error': 'rust',
+  'SwiftUI screen freezes': 'swift',
+  'Spring Boot app': 'jvm',
 };
 
 // Claude is shown five and chooses, so near the top is found.
