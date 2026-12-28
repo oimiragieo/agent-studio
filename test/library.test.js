@@ -51,6 +51,9 @@ const ASKED = {
   'is this safe, can it be hacked': 'security-review',
   'our live site is down': 'incident',
   'delete my account and GDPR': 'personal-data',
+  'undo my last commit': 'git',
+  'run it in a container': 'docker',
+  'a tool I run in the terminal': 'command-line-tools',
 };
 
 test('everyday words find the right playbook', () => {
