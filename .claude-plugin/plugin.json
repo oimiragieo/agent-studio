@@ -1,7 +1,7 @@
 {
   "name": "agent-studio",
-  "version": "4.0.0",
-  "description": "Gates that stop real mistakes, memory that dreams, a skill picker, and a live model railway of your Claude Code sessions",
+  "version": "4.1.0",
+  "description": "Gates that stop real mistakes, memory that dreams, a library of playbooks that costs nothing until used, and a live model railway of your Claude Code sessions",
   "author": {
     "name": "oimiragieo",
     "url": "https://github.com/oimiragieo"
