@@ -45,7 +45,7 @@ const { WebSource } = require('./sources/web.cjs');
 const { WebSink } = require('./sinks/web.cjs');
 const { DaemonMemory } = require('./memory.cjs');
 const { SkillStore } = require('./skills.cjs');
-const { TimerSource } = require('./sources/timer.cjs');
+const { TimerSource, dueUserSchedules } = require('./sources/timer.cjs');
 const { CommandHandler } = require('./commands.cjs');
 const { isAuthorizedDaemonRequest, writeDaemonAuthFailure } = require('./http-auth.cjs');
 
@@ -235,42 +235,21 @@ async function main() {
   }
 
   // User schedule executor — checks dispatcher._userSchedules every 60s
+  const firedSchedules = new Set();
   setInterval(() => {
-    const userSchedules = dispatcher._userSchedules;
-    if (!userSchedules || userSchedules.size === 0) return;
     const now = new Date();
-    const hour = now.getHours();
-    const minute = now.getMinutes();
-    // day-of-week available via now.getDay() if needed for schedule matching
-    for (const [chatId, schedules] of userSchedules) {
-      for (const sched of schedules) {
-        // Simple cron check (reuse TimerSource logic)
-        const parts = sched.cron.split(/\s+/);
-        if (parts.length < 5) continue;
-        const [cronMin, cronHour] = parts;
-        const minMatch = cronMin === '*' || parseInt(cronMin) === minute;
-        const hourMatch = cronHour === '*' || parseInt(cronHour) === hour;
-        if (minMatch && hourMatch) {
-          // Dedup key
-          const key = `${sched.cron}:${now.toISOString().split('T')[0]}`;
-          if (!dispatcher._firedSchedules) dispatcher._firedSchedules = new Set();
-          if (dispatcher._firedSchedules.has(key)) continue;
-          dispatcher._firedSchedules.add(key);
-          dispatcher.enqueue({
-            type: 'timer.user-schedule',
-            source: 'telegram',
-            data: {
-              chatId,
-              messageId: 0,
-              user: 'scheduler',
-              userId: 'scheduler',
-              text: sched.prompt,
-            },
-            timestamp: now.toISOString(),
-          });
-          log(`[schedule] Fired user schedule for ${chatId}: ${sched.prompt.slice(0, 50)}`);
-        }
-      }
+    for (const { chatId, prompt } of dueUserSchedules(
+      dispatcher._userSchedules ?? [],
+      firedSchedules,
+      now
+    )) {
+      dispatcher.enqueue({
+        type: 'timer.user-schedule',
+        source: 'telegram',
+        data: { chatId, messageId: 0, user: 'scheduler', userId: 'scheduler', text: prompt },
+        timestamp: now.toISOString(),
+      });
+      log(`[schedule] Fired user schedule for ${chatId}: ${prompt.slice(0, 50)}`);
     }
   }, 60000);
 

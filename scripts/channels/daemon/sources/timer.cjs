@@ -119,4 +119,20 @@ class TimerSource {
   }
 }
 
-module.exports = { TimerSource };
+/** The schedules people set with /schedule that are due now. Each fires at most once a day. */
+function dueUserSchedules(userSchedules, fired, now = new Date()) {
+  const due = [];
+  for (const [chatId, schedules] of userSchedules) {
+    for (const { cron, prompt } of schedules) {
+      const time = [now.getHours(), now.getMinutes(), now.getDay()];
+      if (!TimerSource.prototype._matchesCron(cron, ...time)) continue;
+      const key = [chatId, cron, prompt, formatLocalDateKey(now)].join('\n');
+      if (fired.has(key)) continue;
+      fired.add(key);
+      due.push({ chatId, prompt });
+    }
+  }
+  return due;
+}
+
+module.exports = { TimerSource, dueUserSchedules };

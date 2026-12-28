@@ -2,7 +2,10 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { TimerSource } = require('../../../../scripts/channels/daemon/sources/timer.cjs');
+const {
+  TimerSource,
+  dueUserSchedules,
+} = require('../../../../scripts/channels/daemon/sources/timer.cjs');
 
 describe('TimerSource', () => {
   it('module loads without error', () => {
@@ -79,8 +82,10 @@ describe('TimerSource', () => {
     assert.equal(dispatched[0].data.prompt, 'test prompt');
   });
 
-  it('does not fire when user is active (<5min idle)', (t, done) => {
-    const now = new Date();
+  it('does not fire when user is active (<5min idle)', t => {
+    // At a real rollover the cron would not match, and this would pass for the wrong reason.
+    const now = new Date(2026, 0, 5, 9, 30);
+    t.mock.timers.enable({ apis: ['setInterval', 'Date'], now });
     const dispatched = [];
     const source = new TimerSource(
       {
@@ -98,11 +103,9 @@ describe('TimerSource', () => {
     ); // 1 min idle — too active
 
     source.start();
-    setTimeout(() => {
-      source.stop();
-      assert.equal(dispatched.length, 0, 'Should NOT have dispatched — user is active');
-      done();
-    }, 300);
+    t.mock.timers.tick(300);
+    source.stop();
+    assert.equal(dispatched.length, 0, 'Should NOT have dispatched — user is active');
   });
 
   it('deduplicates — fires only once per schedule per day', t => {
@@ -137,5 +140,37 @@ describe('TimerSource', () => {
     source.stop();
     assert.equal(source.running, false);
     assert.equal(source.timer, null);
+  });
+});
+
+describe('schedules people set', () => {
+  const monday = new Date(2026, 0, 5, 9, 0);
+  const saturday = new Date(2026, 0, 10, 9, 0);
+  const weekdays = { cron: '0 9 * * 1-5', prompt: 'good morning' };
+
+  it('reach every chat, and every prompt, that shares a time', () => {
+    const mine = [weekdays, { ...weekdays, prompt: 'and the news' }];
+    const due = dueUserSchedules(
+      new Map([
+        ['1', mine],
+        ['2', [weekdays]],
+      ]),
+      new Set(),
+      monday
+    );
+    assert.deepEqual(
+      due.map(d => `${d.chatId} ${d.prompt}`),
+      ['1 good morning', '1 and the news', '2 good morning']
+    );
+  });
+
+  it('keep to their weekdays and fire once a day', () => {
+    const all = new Map([['1', [weekdays]]]);
+    const fired = new Set();
+    assert.equal(dueUserSchedules(all, fired, saturday).length, 0);
+    assert.equal(dueUserSchedules(all, fired, monday).length, 1);
+    assert.equal(dueUserSchedules(all, fired, monday).length, 0);
+    const tuesday = new Date(2026, 0, 6, 9, 0);
+    assert.equal(dueUserSchedules(all, fired, tuesday).length, 1);
   });
 });
