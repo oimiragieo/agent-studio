@@ -40,6 +40,7 @@ Switch any off in the plugin's settings, under `gates_off`. To see what they wou
 | `/agent-studio:pick an online shop`    | Finds the few skills that fit, in your library or a collection such as ECC                               |
 | `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence                         |
 | `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                                      |
+| `/agent-studio:inspect`                | Independent agents use, look at and attack your work until a fresh one finds nothing                     |
 
 ## Agents
 
