@@ -62,7 +62,7 @@ git log --since="12 months ago" --format= --name-only | Group-Object -NoElement 
 ## Running it safely
 
 - Check where the default config points before starting anything. A dev script may use a shared database.
-- Installing dependencies runs their scripts. In a repository you do not trust, read them first or use `npm ci --ignore-scripts`.
+- Installing can run the repository's scripts and, depending on the package manager version, its dependencies' scripts. In a repository you do not trust, read them first or use `npm ci --ignore-scripts`.
 - Run the tests before any change and write down what already fails, so you are not blamed for it and do not hide it.
 
 ## Taking over a legacy area
