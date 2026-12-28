@@ -76,23 +76,18 @@ describe('claudeAsync', () => {
   // The actual module will use the same logic.
 
   describe('1.1 — returns immediately without blocking', () => {
-    it('returns a handle object synchronously', () => {
-      // Import the real module — the key assertion is that the function
-      // returns synchronously (doesn't await the child process)
-      const { claudeAsync: realAsync } = require('../../../scripts/channels/daemon/claude-cli.cjs');
-      const start = Date.now();
-      const handle = realAsync('test prompt', { timeout: 60000 });
-      const elapsed = Date.now() - start;
+    it('returns a handle object while the process is still running', async () => {
+      const mod = require('../../../scripts/channels/daemon/claude-cli.cjs');
+      const handle = mod._claudeAsyncImpl('test prompt', {}, spawnMock);
+      let settled = false;
+      const done = handle.promise.then(() => (settled = true));
 
-      assert.ok(handle, 'should return a handle');
-      assert.ok(handle.promise instanceof Promise, 'should have a promise');
       assert.equal(typeof handle.cancel, 'function', 'should have cancel fn');
-      assert.ok(elapsed < 200, `should return in <200ms, took ${elapsed}ms`);
+      await new Promise(r => setImmediate(r));
+      assert.equal(settled, false, 'should not wait for the process');
 
-      // Cancel to clean up the spawned process
-      handle.cancel();
-      // Catch the rejection to avoid unhandledRejection
-      handle.promise.catch(() => {});
+      fakeChild.simulateSuccess('ok');
+      await done;
     });
   });
 
