@@ -67,6 +67,9 @@ const ASKED = {
   'teach kids fractions': 'learning-experience',
   'a presentation for investors': 'slides',
   'an iPhone app': 'mobile-app',
+  'show up on Google': 'seo',
+  'interview our users': 'user-research',
+  'nobody comes to our new product': 'launch',
 };
 
 // Claude is shown five and chooses, so near the top is found.
