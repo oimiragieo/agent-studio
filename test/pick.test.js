@@ -28,6 +28,17 @@ test('understands plain wording', () => {
     assert.ok(picks.includes(name), `${name} missing from ${picks}`);
 });
 
+test('a description in everyday words is found as well as one in trade words', () => {
+  const both = [
+    { name: 'pocket', description: 'Use when someone wants a phone app.' },
+    { name: 'compose', description: 'Use when writing Android views.' },
+  ];
+  assert.deepEqual(
+    pick('a phone app', both).map(p => p.name),
+    ['pocket', 'compose']
+  );
+});
+
 test('a shop is a website that takes money, and "online" says nothing', () => {
   assert.deepEqual(names('an online shop').toSorted(), ['checkout-flow', 'web-pages']);
   assert.ok(!names('store files in the cloud').includes('checkout-flow'));

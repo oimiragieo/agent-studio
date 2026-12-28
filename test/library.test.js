@@ -36,6 +36,15 @@ test('the library costs nothing to have, and is on the shelves', () => {
   assert.ok(mine.length > 0);
 });
 
+test('of two that fit equally, the free one comes first', () => {
+  const description = 'Use when making a phone app.';
+  const twins = [
+    { name: 'app-mine', description, shelf: 'yours' },
+    { name: 'app-free', description, shelf: 'library' },
+  ];
+  assert.equal(pick('a phone app', twins)[0].name, 'app-free');
+});
+
 // How people say it, and the playbook they need.
 const ASKED = {
   'write down what we want before building it': 'spec',
