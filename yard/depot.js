@@ -102,6 +102,7 @@ export function createDepot(world, $) {
 
   async function make(goal) {
     busy = true;
+    $('#examples').classList.add('used');
     putBack();
     const picks = pick(goal, shelf, { limit: LIMIT });
     $('#picks').replaceChildren(

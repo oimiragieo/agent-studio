@@ -2,7 +2,7 @@
 
 A small plugin for Claude Code. It stops real mistakes, learns from past sessions, finds the few skills a job needs, and lets you watch it all run as a model railway.
 
-![The yard in the evening: trains of tool calls circle a lit village](docs/yard.jpg)
+![Riding along with a session: its train of tool calls steams past a lit house in the evening](docs/yard.jpg)
 
 ```
 /plugin marketplace add oimiragieo/agent-studio
@@ -41,13 +41,24 @@ Switch any off in the plugin's settings, under `gates_off`. To see what they wou
 | `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence      |
 | `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                   |
 
-There are two agents. `skeptic` attacks a claim it did not make, and `scout` finds things cheaply.
+## Agents
+
+Claude calls these when they fit, or you can ask for one by name.
+
+| Agent       | Its job                                                                      |
+| ----------- | ---------------------------------------------------------------------------- |
+| `skeptic`   | Attacks a claim it did not make                                              |
+| `scout`     | Finds things cheaply                                                         |
+| `detective` | Finds why something fails, proves it both ways, and leaves the fixing to you |
+| `historian` | Digs up what was decided in past sessions, and why, with the exact words     |
+| `newcomer`  | Tries your work as a first-time user, without reading the code               |
+| `eye`       | Judges how something looks from real screenshots                             |
 
 ## The command line
 
-From a clone, `node cli/studio.js` lists every command: `pick`, `census`, `replay`, `harvest`, `learn`, `forget` and `yard`. All but `yard` take `--json`.
+From a clone, `node cli/studio.js` lists every command: `pick`, `census`, `search`, `replay`, `harvest`, `learn`, `forget` and `yard`. All but `yard` take `--json`.
 
-`census` is a good first one. It shows what your installed skills cost and which of them you ever open.
+`census` is a good first one. It shows what your installed skills cost and which of them you ever open. `search "sqlite postgres"` finds what you and Claude said about something in past sessions.
 
 ## Privacy
 

@@ -29,14 +29,17 @@ function start() {
   addEventListener('hashchange', visit);
 
   const tip = $('#tip');
-  $('#stage').addEventListener('pointermove', event => {
-    const found = event.buttons ? undefined : places[here].at?.(event);
+  const stage = $('#stage');
+  function point(event) {
+    const found = places[here].at?.(event);
     tip.hidden = !found;
+    stage.classList.toggle('over', Boolean(found));
     if (!found) return;
     const part = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     if (here === 'line') {
       const { name, tool, label, verdict } = found;
-      tip.replaceChildren(part('b', `${tool} in ${name}`), part('code', label));
+      if (tool) tip.replaceChildren(part('b', `${tool} in ${name}`), part('code', label));
+      else tip.replaceChildren(part('b', name), part('p', 'Click to climb on or off'));
       if (verdict) tip.append(part('p', verdict.why));
     } else {
       const lately = found.used ? `opened ${found.used}× lately` : 'not opened lately';
@@ -46,8 +49,24 @@ function start() {
     const x = Math.min(event.clientX + 16, innerWidth - w - 12);
     const y = Math.min(event.clientY + 16, innerHeight - h - 12);
     tip.style.translate = `${x}px ${y}px`;
+    return found;
+  }
+  let pressed;
+  stage.addEventListener('pointerdown', event => (pressed = event));
+  stage.addEventListener('pointermove', event => {
+    if (event.buttons) tip.hidden = true;
+    else if (event.pointerType === 'mouse') point(event);
   });
-  $('#stage').addEventListener('pointerleave', () => (tip.hidden = true));
+  stage.addEventListener('click', event => {
+    // A drag turns the camera and also ends in a click.
+    if (Math.hypot(event.clientX - pressed.clientX, event.clientY - pressed.clientY) > 6) return;
+    const found = point(event);
+    if (found?.session && here === 'line') line.ride(found.session);
+  });
+  stage.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') tip.hidden = true;
+  });
+  addEventListener('keydown', event => event.key === 'Escape' && line.ride());
 
   const small = matchMedia('(max-width: 760px)');
   const panel = $('#panel');

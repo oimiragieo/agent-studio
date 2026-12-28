@@ -1,13 +1,13 @@
 // The room the railway stands in: camera, light, smoke, sparks and the clock that moves them.
 import * as THREE from './vendor/three.js';
 import { windows } from './paint.js';
-import { BOARD, buildScenery } from './scenery.js';
+import { BOARD, buildScenery, underHill } from './scenery.js';
 
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = t => 1 - (1 - t) ** 4;
 
 const VIEWS = {
-  line: { at: [0, 0.5, 1.5], far: 76, turn: -0.12, tilt: 0.95 },
+  line: { at: [0.6, 0.5, 1.5], far: 70, turn: -0.12, tilt: 0.95 },
   box: { at: [6.6, 1.6, 10.8], far: 25, turn: -0.2, tilt: 1.22 },
   depot: { at: [-11.8, 0.2, 1], far: 35, turn: 0.12, tilt: 0.74 },
 };
@@ -175,15 +175,25 @@ export function createWorld(canvas) {
   // Camera ----------------------------------------------------------------------------------
   const eye = { ...VIEWS.line, at: new THREE.Vector3(...VIEWS.line.at) };
   let view = VIEWS.line;
+  let ridden;
   const nudge = { turn: 0, tilt: 0, zoom: 1 };
   let shake = 0;
   let inset = { left: 0, bottom: 0 };
+  /** Behind the train's shoulder, and higher while it is inside the hill. */
+  function rideView({ position, rotation }) {
+    const behind = Math.atan2(-Math.cos(rotation.y), Math.sin(rotation.y));
+    const tilt = underHill(position) ? 0.62 : 1.16;
+    return { at: [position.x, 1, position.z], far: 17, turn: behind + 0.55, tilt };
+  }
   function aim(dt) {
     const k = still ? 1 : 1 - Math.exp(-dt * 2.6);
-    eye.at.lerp(c3.set(...view.at), k);
-    for (const key of ['far', 'turn', 'tilt']) eye[key] += (view[key] - eye[key]) * k;
+    const to = ridden ? rideView(ridden) : view;
+    eye.at.lerp(c3.set(...to.at), k);
+    for (const key of ['far', 'tilt']) eye[key] += (to[key] - eye[key]) * k;
+    // The short way round, or the camera would spin once for every lap ridden.
+    eye.turn += Math.atan2(Math.sin(to.turn - eye.turn), Math.cos(to.turn - eye.turn)) * k;
     const wide = Math.max(1, 1.62 / camera.aspect);
-    const far = eye.far * nudge.zoom * (view === VIEWS.line ? wide : Math.min(wide, 1.5));
+    const far = eye.far * nudge.zoom * Math.min(wide, 1.35);
     const tilt = THREE.MathUtils.clamp(eye.tilt + nudge.tilt, 0.25, 1.42);
     camera.position.setFromSphericalCoords(far, tilt, eye.turn + nudge.turn).add(eye.at);
     if (shake > 0.01) {
@@ -274,8 +284,14 @@ export function createWorld(canvas) {
       new Promise(done =>
         tweens.add({ t: 0, seconds: still ? 0.01 : seconds, step: t => step(ease(t), t), done })
       ),
+    /** Follow a vehicle, or go back to the view of this place. */
+    ride(vehicle) {
+      ridden = vehicle;
+      Object.assign(nudge, { turn: 0, tilt: 0, zoom: 1 });
+    },
     look(name) {
       view = VIEWS[name];
+      ridden = undefined;
       Object.assign(nudge, { turn: 0, tilt: 0, zoom: 1 });
     },
     setInset(next) {

@@ -28,8 +28,10 @@
       <section id="line" class="plate">
         <h1>The Line</h1>
         <p id="link" role="status">Connecting</p>
+        <p id="rides">Each train is a session. Climb onto one:</p>
+        <div id="trains" role="group" aria-labelledby="rides"></div>
         <ol id="board" aria-label="Latest tool calls"></ol>
-        <p>Each train is a session. Each wagon is a tool call:</p>
+        <p>Each wagon is something Claude did:</p>
         <ul id="legend"></ul>
       </section>
 
@@ -52,9 +54,15 @@
         </div>
         <button id="next" type="button" hidden>Next wagon</button>
         <form id="own">
-          <label for="command">Try to get one past the gates</label>
+          <label for="command">Try to sneak one past the safety gates</label>
           <div class="field">
-            <input id="command" autocomplete="off" spellcheck="false" autocapitalize="off" />
+            <input
+              id="command"
+              placeholder="a harmful command"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+            />
             <button>Send</button>
           </div>
         </form>
