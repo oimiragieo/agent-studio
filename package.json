@@ -1,6 +1,6 @@
 {
   "name": "agent-studio",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "A small Claude Code plugin: gates that stop real mistakes, memory that dreams, a skill picker, and a live model railway of your sessions",
   "type": "module",
   "private": true,

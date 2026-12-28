@@ -1,6 +1,7 @@
 import { createBox } from './box.js';
 import { createDepot } from './depot.js';
 import { createLine } from './line.js';
+import { createSky } from './sky.js';
 import { setSound } from './sound.js';
 import { createWorld, still } from './world.js';
 
@@ -10,7 +11,8 @@ function start() {
   const world = createWorld($('#stage'));
   const line = createLine(world, $);
   const depot = createDepot(world, $);
-  const places = { line, box: createBox(world, $), depot };
+  const sky = createSky(world, $);
+  const places = { line, box: createBox(world, $), depot, sky };
 
   let here;
   const visit = () => {
@@ -23,8 +25,9 @@ function start() {
       else sign.removeAttribute('aria-current');
       if (name !== here) places[name].show(false);
     }
-    places[here].show(true);
+    document.body.dataset.place = here;
     world.look(here);
+    places[here].show(true);
   };
   addEventListener('hashchange', visit);
   // The address does not change when you are already there.
@@ -43,6 +46,8 @@ function start() {
       if (tool) tip.replaceChildren(part('b', `${tool} in ${name}`), part('code', label));
       else tip.replaceChildren(part('b', name), part('p', 'Click to climb on or off'));
       if (verdict) tip.append(part('p', verdict.why));
+    } else if (here === 'sky') {
+      tip.replaceChildren(part('b', found.title), part('p', found.project));
     } else {
       const lately = found.used ? `opened ${found.used}× lately` : 'not opened lately';
       tip.replaceChildren(part('b', found.name), part('p', `${found.cost} tokens, ${lately}`));
@@ -74,6 +79,10 @@ function start() {
     // A drag turns the camera and also ends in a click.
     if (dragged) return;
     const found = point(event);
+    if (here === 'sky') {
+      tip.hidden = true;
+      return sky.choose(found);
+    }
     if (!found?.session || here !== 'line') return;
     line.ride(found.session);
     // The camera moves off, but why a wagon was stopped is still worth reading.
@@ -83,7 +92,9 @@ function start() {
     if (event.pointerType === 'mouse') tip.hidden = true;
   });
   addEventListener('keydown', event => {
-    if (event.key === 'Escape' && here === 'line') line.ride();
+    if (event.key !== 'Escape') return;
+    if (here === 'line') line.ride();
+    if (here === 'sky') sky.choose();
   });
 
   const small = matchMedia('(max-width: 760px)');

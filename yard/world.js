@@ -10,6 +10,8 @@ const VIEWS = {
   line: { at: [0.6, 0.5, 1.5], far: 70, turn: -0.12, tilt: 0.95 },
   box: { at: [6.6, 1.6, 10.8], far: 25, turn: -0.2, tilt: 1.22 },
   depot: { at: [-11.8, 0.2, 1], far: 35, turn: 0.12, tilt: 0.74 },
+  // From the edge of the board, up over the roofs.
+  sky: { at: [0, 18.5, -60], far: 95, turn: 0, tilt: 1.73, low: 1.95 },
 };
 
 /** Small things that fly: smoke that grows and thins, or splinters that fall. */
@@ -197,8 +199,9 @@ export function createWorld(canvas) {
     // The short way round, or the camera would spin once for every lap ridden.
     eye.turn += Math.atan2(Math.sin(to.turn - eye.turn), Math.cos(to.turn - eye.turn)) * k;
     const far = eye.far * nudge.zoom;
-    const tilt = THREE.MathUtils.clamp(eye.tilt + nudge.tilt, 0.25, 1.42);
+    const tilt = THREE.MathUtils.clamp(eye.tilt + nudge.tilt, 0.25, view.low ?? 1.42);
     camera.position.setFromSphericalCoords(far, tilt, eye.turn + nudge.turn).add(eye.at);
+    camera.position.y = Math.max(camera.position.y, 1);
     if (shake > 0.01) {
       camera.position.x += Math.sin(clock * 71) * shake;
       camera.position.y += Math.sin(clock * 83) * shake;
@@ -278,6 +281,7 @@ export function createWorld(canvas) {
   }
 
   const ray = new THREE.Raycaster();
+  ray.params.Points.threshold = 0.45;
   return {
     scene,
     signal,
@@ -292,8 +296,9 @@ export function createWorld(canvas) {
       ridden = vehicle;
       Object.assign(nudge, { turn: 0, tilt: 0, zoom: 1 });
     },
-    look(name) {
-      view = VIEWS[name];
+    /** The view of a place, or of something in it. */
+    look(name, closer) {
+      view = closer ? { ...VIEWS[name], ...closer } : VIEWS[name];
       Object.assign(nudge, { turn: 0, tilt: 0, zoom: 1 });
     },
     setInset(next) {
@@ -324,7 +329,7 @@ export function createWorld(canvas) {
       }
       if (!still) shake = 0.35;
     },
-    /** The first of these objects under the pointer. */
+    /** The first of these objects under the pointer. Of several stars, the closest to it. */
     pick(event, objects) {
       const r = canvas.getBoundingClientRect();
       const point = new THREE.Vector2(
@@ -332,7 +337,8 @@ export function createWorld(canvas) {
         1 - ((event.clientY - r.top) / r.height) * 2
       );
       ray.setFromCamera(point, camera);
-      return ray.intersectObjects(objects, true)[0];
+      const hits = ray.intersectObjects(objects, true);
+      return hits.sort((a, b) => (a.distanceToRay ?? 0) - (b.distanceToRay ?? 0))[0];
     },
     /** Call once everything is on the board. */
     start: () => renderer.setAnimationLoop(frame),
