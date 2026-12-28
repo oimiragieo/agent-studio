@@ -71,6 +71,7 @@ export function shelves({ project = process.cwd(), extra = [] } = {}) {
     ...readSkills(join(claudeHome(), 'skills'), 'yours'),
     ...pluginSkills(),
     ...prefixed('agent-studio', readSkills(join(ROOT, 'skills'), 'studio')),
+    ...readSkills(join(ROOT, 'library'), 'library'),
     ...extra.flatMap(dir =>
       readSkills(existsSync(join(dir, 'skills')) ? join(dir, 'skills') : dir, dir)
     ),

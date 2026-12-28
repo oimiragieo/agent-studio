@@ -41,7 +41,7 @@ describe('skill-router classify()', () => {
   });
 
   it('classifies Rust tasks', () => {
-    const result = classify('Fix the cargo build error in omega-core');
+    const result = classify('Fix the cargo build error in the parser crate');
     assert.equal(result.isCoding, true);
     assert.equal(result.agentType, 'rust-pro');
   });

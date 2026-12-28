@@ -26,7 +26,7 @@ export function serve({ port = 4175, extra = [] } = {}) {
       name,
       description,
       shelf: from,
-      cost: listingCost({ name, description }),
+      cost: listingCost({ name, description, shelf: from }),
       used: used.get(name) ?? 0,
     }));
   };

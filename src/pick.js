@@ -56,9 +56,9 @@ const positive = text =>
     ' '
   );
 
-/** Tokens a skill costs in every session, whether or not it is ever used. */
-export const listingCost = ({ name, description }) =>
-  Math.ceil((name.length + description.length + 12) / 4);
+/** Tokens a skill costs in every session, used or not. The library is never listed, so it is free. */
+export const listingCost = ({ name, description, shelf }) =>
+  shelf === 'library' ? 0 : Math.ceil((name.length + description.length + 12) / 4);
 
 /**
  * Rank skills for a goal (BM25), then keep a set that covers it rather than ten near-copies:
