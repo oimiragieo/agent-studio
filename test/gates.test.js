@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GATES, judge } from '../src/gates.js';
+import { GATES, judge, redact } from '../src/gates.js';
 
 const bash = (command, lost = 3) =>
   judge('PreToolUse', { tool: 'Bash', input: { command }, uncommitted: () => lost });
@@ -225,4 +225,41 @@ test('a gate can be turned off by id, and ids are unique', () => {
   const facts = { tool: 'Bash', input: { command: 'git add -A' } };
   assert.equal(judge('PreToolUse', facts, ['sweep']), undefined);
   assert.equal(new Set(GATES.map(g => g.id)).size, GATES.length);
+});
+
+test('a password in the address of another machine is a secret, one for this machine is not', () => {
+  const at = host => ['postgres', '://shop:', 'q8Zr2Lw9XkT', '@', host].join('');
+  const key = ['nv', 'api-', 'aB3dE5fG7hJ9kL2mN4pQ6rS8'].join('');
+  assert.equal(verdict(write('a.js', at('db.shop.net'))), 'secrets:deny');
+  assert.equal(verdict(write('a.js', key)), 'secrets:deny');
+  for (const host of ['localhost:5432', 'db', '127.0.0.1'])
+    assert.equal(verdict(write('a.js', at(host))), 'pass', host);
+  for (const text of ['https://user:$PASSWORD@db.shop.net', 'https://user:password@example.com'])
+    assert.equal(verdict(write('a.js', text)), 'pass', text);
+});
+
+test('what a name calls secret is hidden, and what only looks like it is not', () => {
+  const value = 'q8Zr2Lw9Xk';
+  for (const text of [
+    `curl -H "Authorization: Bearer ${value}"`,
+    `Authorization: Basic ${value}==`,
+    `{"api_key": "${value}"}`,
+    `DB_PASSWORD=${value} pnpm start`,
+    `https://shop.net/x?page=2&token=${value}`,
+    `deploy --token ${value}`,
+    `mysql://root:${value}@db.shop.net/x`,
+  ]) {
+    assert.ok(!redact(text).includes(value), text);
+    assert.equal(redact(redact(text)), redact(text), 'redacting twice changes nothing');
+  }
+  for (const text of ['password: $PASSWORD', 'the password is wrong', 'max_tokens=4096', 'a?key=1'])
+    assert.equal(redact(text), text);
+});
+
+test('codes that would act on a terminal are gone, and cannot hide a credential', () => {
+  const [esc, bell] = [String.fromCharCode(27), String.fromCharCode(7)];
+  const flip = String.fromCharCode(0x202e);
+  assert.equal(redact(`a${esc}]52;c;cm0gLXJm${bell}b${esc}[31mc${flip}d`), 'abcd');
+  assert.equal(redact(githubToken.slice(0, 9) + esc + '[0m' + githubToken.slice(9)), '[redacted]');
+  assert.equal(redact('one\n\ttwo'), 'one\n\ttwo');
 });

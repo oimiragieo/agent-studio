@@ -178,6 +178,12 @@ const SECRETS = [
   ['a GitLab token', /\bglpat-[0-9A-Za-z_-]{20,}/],
   ['an npm token', /\bnpm_[A-Za-z0-9]{36}\b/],
   ['a Hugging Face token', /\bhf_[A-Za-z0-9]{30,}\b/],
+  ['an NVIDIA API key', /\bnvapi-[\w-]{20,}/],
+  // A name without a dot, such as localhost or db, is this machine or one of its containers.
+  [
+    'a password in a URL',
+    /\b[a-z][a-z+]*:\/\/[^\s:@/$<{"']+:[^\s:@/$<{"']{8,}@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/i,
+  ],
   ['a private key', /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----\s*[A-Za-z0-9+/=]{20,}/],
 ];
 const PLACEHOLDER = /example|placeholder|your[-_]?|x{6,}|0{8,}|1234567|abcdef|redacted|dummy|fake/i;
@@ -189,8 +195,23 @@ export function findSecret(text) {
   }
 }
 
+// Text from a transcript may hold codes that move the cursor, fill the clipboard or reverse a line.
+const CODES =
+  // eslint-disable-next-line no-control-regex -- control characters are what it looks for
+  /\x1b\][\s\S]*?(?:\x07|\x1b\\)|\x1b\[[0-?]*[ -/]*[@-~]|[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g;
+// What no gate should stop, but nobody needs to read either: a value that its name calls secret.
+const NAMED =
+  /((?:[\w-]*(?:api[_-]?key|password|passwd|secret|auth[_-]?token|access[_-]?token)|\bauthorization|[?&](?:token|key|sig|signature))["']?\s*[:=]\s*["']?|--(?:password|token|api-key)\s+)([^\s"'&,;)}<$[][^\s"'&,;)}]{5,})/gi;
+
+/** Safe to show: no terminal codes, no credentials. Cut it afterwards, never before. */
 export const redact = text =>
-  SECRETS.reduce((t, [, p]) => t.replace(new RegExp(p, 'g'), '[redacted]'), String(text));
+  SECRETS.reduce(
+    (t, [, p]) => t.replace(new RegExp(p, 'g' + p.flags), '[redacted]'),
+    // Codes go first, because one inside a key would hide it.
+    String(text).replace(CODES, '')
+  )
+    .replace(/\b(Bearer|Basic)\s+[\w.~+/-]{8,}=*/gi, '$1 [redacted]')
+    .replace(NAMED, '$1[redacted]');
 
 function secrets(call) {
   const { file_path: file = '', content, new_string, command, edits } = call.input;
