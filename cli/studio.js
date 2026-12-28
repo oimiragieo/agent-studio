@@ -8,7 +8,7 @@ import { listingCost, pick } from '../src/pick.js';
 import { replay, search, skillUse, transcripts } from '../src/replay.js';
 import { serve } from '../src/serve.js';
 import { shelves } from '../src/shelf.js';
-import { stale } from '../src/stale.js';
+import { stale } from '../src/notes.js';
 
 const HELP = `studio <command>
 

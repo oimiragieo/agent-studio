@@ -2,7 +2,9 @@
 import { createReadStream } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
-import { follow } from './live.js';
+import { redact } from './gates.js';
+import { folder, follow } from './live.js';
+import { INDEX, notes } from './notes.js';
 import { listingCost } from './pick.js';
 import { skillUse, transcripts } from './replay.js';
 import { ROOT, shelves } from './shelf.js';
@@ -17,8 +19,20 @@ const TYPES = {
 const SHARED = new Set(['/src/gates.js', '/src/shell.js', '/src/pick.js']);
 const YARD = /^\/yard\/(?:[\w-]+\/)?[\w-]+(?:\.[\w-]+)*\.(?:html|js|css|woff2)$/;
 
+/** Every memory note but the indexes. Links are positions in this list. */
+async function loadNotes() {
+  const all = notes().filter(n => n.name !== INDEX);
+  const at = new Map(all.map((n, i) => [`${n.project}/${n.name}`, i]));
+  return all.map(({ project, name, description, home, links, missing }) => ({
+    project: home ? folder(home) : project,
+    name: name.slice(0, -3),
+    description: redact(description),
+    links: links.map(l => at.get(`${project}/${l}`)).filter(i => i !== undefined),
+    missing: missing.map(redact),
+  }));
+}
+
 export function serve({ port = 4175, extra = [] } = {}) {
-  let shelf;
   const loadShelf = async () => {
     // Someone is waiting, and transcripts reach gigabytes, so read only the recent end of each.
     const used = await skillUse(transcripts(20), 32 * 1024 * 1024);
@@ -30,6 +44,10 @@ export function serve({ port = 4175, extra = [] } = {}) {
       used: used.get(name) ?? 0,
     }));
   };
+
+  // Lists that take seconds to read, so each is read once.
+  const lists = { '/api/shelf': loadShelf, '/api/notes': loadNotes };
+  const read = {};
 
   const server = createServer(async (request, response) => {
     const refuse = code => response.writeHead(code).end();
@@ -48,12 +66,12 @@ export function serve({ port = 4175, extra = [] } = {}) {
       request.on('close', stop);
       return;
     }
-    if (pathname === '/api/shelf') {
+    if (Object.hasOwn(lists, pathname)) {
       try {
-        const body = JSON.stringify(await (shelf ??= loadShelf()));
+        const body = JSON.stringify(await (read[pathname] ??= lists[pathname]()));
         response.writeHead(200, { 'Content-Type': 'application/json' }).end(body);
       } catch (error) {
-        shelf = undefined;
+        delete read[pathname];
         console.error(error.message);
         refuse(500);
       }

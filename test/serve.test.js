@@ -56,6 +56,30 @@ test('refuses a page that points its own domain at this machine', async () => {
   assert.equal(await status('/api/shelf', { host: 'evil.example' }), 403);
 });
 
+test('lists memory notes with links between them, without credentials', async () => {
+  const memory = join(home, 'projects', 'app', 'memory');
+  mkdirSync(memory);
+  writeFileSync(join(memory, 'MEMORY.md'), '- [one](one.md)');
+  writeFileSync(
+    join(memory, 'one.md'),
+    `---\nname: first\ndescription: Uses ${token}\n---\nSee [[two]].`
+  );
+  writeFileSync(
+    join(memory, 'two.md'),
+    '---\ndescription: Second\n---\nSee [[first]], [x](lost.md).'
+  );
+  const list = await (await fetch(`http://127.0.0.1:${port}/api/notes`)).json();
+  assert.deepEqual(
+    list.map(n => [n.project, n.name, n.links, n.missing]),
+    [
+      ['app', 'one', [1], []],
+      ['app', 'two', [0], ['lost.md']],
+    ]
+  );
+  assert.ok(!JSON.stringify(list).includes(token.slice(0, 12)));
+  assert.equal(await status('/api/notes', { host: 'evil.example' }), 403);
+});
+
 test('streams calls as they are appended, without what people said or any credential', async () => {
   const response = await fetch(`http://127.0.0.1:${port}/api/live`);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();

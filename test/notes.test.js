@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { stale } from '../src/stale.js';
+import { stale } from '../src/notes.js';
 
 const home = mkdtempSync(join(tmpdir(), 'studio-stale-'));
 process.env.CLAUDE_CONFIG_DIR = home;
