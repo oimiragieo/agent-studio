@@ -42,6 +42,8 @@ const ASKED = {
   'should we split this into microservices': 'architecture',
   'get a second opinion on a hard decision': 'council',
   'understand this old codebase': 'codebase-onboarding',
+  'make my website look less generic': 'visual-design',
+  'can blind people use this form': 'accessibility',
 };
 
 test('everyday words find the right playbook', () => {
