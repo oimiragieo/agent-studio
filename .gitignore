@@ -10,3 +10,7 @@ node_modules/
 .tensor-grep/
 .tmp/
 tmp/
+
+# Left behind by version 3
+.claude.archive/
+.factory/
