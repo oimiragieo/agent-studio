@@ -122,4 +122,4 @@ export class Siding {
     for (const w of this.wagons) w.visible = on;
   }
 }
-const spot = i => siding.at(13 - i * PITCH);
+const spot = i => siding.at(1.5 + i * PITCH);

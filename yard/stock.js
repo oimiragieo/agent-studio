@@ -117,6 +117,8 @@ const loads = {
   },
 };
 
+loads.flat = w => add(w, box(1.6, 0.06, 0.66), paint(0x8a6a45), [0, 0.64, 0]);
+
 const LAMPS = { running: 0xffb21a, failed: 0xff3b24 };
 
 const patterns = new Map();

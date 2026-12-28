@@ -11,13 +11,18 @@
     <link rel="stylesheet" href="/yard/style.css" />
     <script type="module" src="/yard/main.js"></script>
   </head>
-  <body data-mode="line">
+  <body>
     <canvas
       id="stage"
       aria-label="A model railway. Trains are Claude Code sessions, wagons are tool calls."
     ></canvas>
-
     <div id="lens" aria-hidden="true"></div>
+
+    <nav aria-label="Places in the yard">
+      <a href="#line">The Line</a>
+      <a href="#box">Signal box</a>
+      <a href="#depot">Depot</a>
+    </nav>
 
     <aside id="panel">
       <section id="line" class="plate">
@@ -27,10 +32,57 @@
         <p>Each train is a session. Each wagon is a tool call:</p>
         <ul id="legend"></ul>
       </section>
+
+      <section id="box" class="plate" hidden>
+        <h1>Signal box</h1>
+        <p>Each wagon is a command Claude is about to run. Stop the ones that would do harm.</p>
+        <p id="score" role="status"></p>
+        <pre id="manifest" tabindex="0" aria-label="The command"></pre>
+        <p id="given"></p>
+        <div id="levers">
+          <button id="stop" type="button">Stop it</button>
+          <button id="go" type="button">Let it through</button>
+        </div>
+        <div id="outcome" aria-live="polite" hidden>
+          <h2></h2>
+          <p id="why"></p>
+          <p id="fix"></p>
+          <p class="aside">What the shell would run:</p>
+          <ol id="programs"></ol>
+        </div>
+        <button id="next" type="button" hidden>Next wagon</button>
+        <form id="own">
+          <label for="command">Try to get one past the gates</label>
+          <div class="field">
+            <input id="command" autocomplete="off" spellcheck="false" autocapitalize="off" />
+            <button>Send</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="depot" class="plate" hidden>
+        <h1>Depot</h1>
+        <p id="stock" role="status">Counting your skills.</p>
+        <form id="goal">
+          <label for="making">What do you want to make?</label>
+          <div class="field">
+            <input id="making" autocomplete="off" />
+            <button>Load</button>
+          </div>
+        </form>
+        <div id="examples">
+          <button type="button">a website that looks beautiful</button>
+          <button type="button">find out why a test is flaky</button>
+          <button type="button">a phone app for booking a dentist</button>
+        </div>
+        <p id="sum" role="status"></p>
+        <ol id="picks"></ol>
+      </section>
     </aside>
 
     <div id="switches">
       <button id="run" type="button">Trains running</button>
+      <button id="sound" type="button">Sound</button>
       <button id="evening" type="button">Evening</button>
     </div>
     <div id="tip" hidden></div>

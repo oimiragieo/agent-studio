@@ -9,7 +9,7 @@ const ease = t => 1 - (1 - t) ** 4;
 const VIEWS = {
   line: { at: [0, 0.5, 1.5], far: 76, turn: -0.12, tilt: 0.95 },
   box: { at: [6.6, 1.6, 10.8], far: 25, turn: -0.2, tilt: 1.22 },
-  depot: { at: [-11.8, 0.2, 1], far: 34, turn: 0.18, tilt: 0.98 },
+  depot: { at: [-11.8, 0.2, 1], far: 35, turn: 0.12, tilt: 0.74 },
 };
 
 /** Small things that fly: smoke that grows and thins, or splinters that fall. */
