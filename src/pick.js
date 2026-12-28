@@ -1,7 +1,7 @@
 // Finds the few skills that fit a goal. Pure: the CLI, the skill and the yard all run this.
 
 const STOP = new Set(
-  'a about above after against all an and any are as at be because been before being below between both but by can check claude code did do does doing during each few for from further get had has have having help how i if in into is it its just like make me more most my need new no nor not of off on once one only or other our out over own project same should so some such than that the their them then there these they this those through to too under until up use used user using very want was we were what when where which while who why will with work working would write you your small big'.split(
+  'a about above after against all an and any are as at be because been before being below between both but by can check claude code did do does doing during each few for from further get had has have having help how i if in into is it its just like make me more most my need new no nor not of off on once one only or other our out over own project same should so some such than that the their them then there these they this those through to too under until up use used user using very want was we were what when where which while who why will with work working would write you your small big online'.split(
     ' '
   )
 );
@@ -33,7 +33,8 @@ export const terms = text =>
 /** People name what they want, skills name the trade. These bridge the two, for goals only. */
 const TRADE = [
   [/\b(sign(?:ing)?|log(?:ging)?)[ -]?(in|up)s?\b/gi, 'authentication login'],
-  [/\b(pay|pays|paying|paid|sell|selling|buy|checkout|shop|store)\b/gi, 'payment checkout billing'],
+  [/\b(pay|pays|paying|paid|sell|selling|buy|checkout)\b/gi, 'payment checkout billing'],
+  [/\b(shop|(?:an?|my|our|online|web) store)\b/gi, 'website web frontend payment checkout pricing'],
   [
     /\b(private|personal|confidential) (\w+ )?(details|data|information|records)\b/gi,
     'privacy security',
