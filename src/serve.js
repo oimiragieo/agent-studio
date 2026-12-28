@@ -1,10 +1,10 @@
 // Serves the yard to a browser on this machine, and to nobody else.
 import { createReadStream } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import { redact } from './gates.js';
 import { folder, follow } from './live.js';
-import { INDEX, notes } from './notes.js';
+import { INDEX, notes, slug } from './notes.js';
 import { listingCost } from './pick.js';
 import { skillUse, transcripts } from './replay.js';
 import { ROOT, shelves } from './shelf.js';
@@ -22,9 +22,19 @@ const YARD = /^\/yard\/(?:[\w-]+\/)?[\w-]+(?:\.[\w-]+)*\.(?:html|js|css|woff2)$/
 /** Every memory note but the indexes. Links are positions in this list. */
 async function loadNotes() {
   const all = notes().filter(n => n.name !== INDEX);
+  // A folder that is gone leaves only a name with dashes for slashes. Take off what it shares with
+  // the folders that are still there.
+  const parents = [...new Set(all.map(n => n.home && slug(dirname(n.home))))]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  const called = ({ home, project }) => {
+    if (home) return folder(home);
+    const parent = parents.find(p => project.startsWith(`${p}-`));
+    return parent ? project.slice(parent.length + 1) : project;
+  };
   const at = new Map(all.map((n, i) => [`${n.project}/${n.name}`, i]));
   return all.map(({ project, name, description, home, links, missing }) => ({
-    project: home ? folder(home) : project,
+    project: called({ home, project }),
     name: name.slice(0, -3),
     description: redact(description),
     links: links.map(l => at.get(`${project}/${l}`)).filter(i => i !== undefined),

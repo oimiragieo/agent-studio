@@ -8,6 +8,9 @@ import { frontmatter } from './shelf.js';
 
 export const INDEX = 'MEMORY.md';
 
+/** What Claude Code calls the folder that it keeps for a project. */
+export const slug = path => path.replace(/[^a-z\d]/gi, '-');
+
 /** The folders a project's sessions ran in, read from the start of its transcripts. */
 function roots(dir) {
   const found = new Set();
@@ -52,8 +55,7 @@ export function notes(only) {
     const files = readdirSync(memory).filter(n => n.endsWith('.md'));
     if (!files.length) continue;
     const bases = roots(join(projects, project));
-    // Claude Code names a project's folder after its path, with everything else turned into dashes.
-    const home = bases.find(b => b.replace(/[^a-z\d]/gi, '-') === project);
+    const home = bases.find(b => slug(b) === project);
     const here = files.map(name => {
       const path = join(memory, name);
       const text = readFileSync(path, 'utf8');

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { get } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { folder, label } from '../src/live.js';
 import { serve } from '../src/serve.js';
@@ -78,6 +78,26 @@ test('lists memory notes with links between them, without credentials', async ()
   );
   assert.ok(!JSON.stringify(list).includes(token.slice(0, 12)));
   assert.equal(await status('/api/notes', { host: 'evil.example' }), 403);
+});
+
+test('a project whose folder is gone goes by the end of its name', async () => {
+  const { slug } = await import('../src/notes.js');
+  const work = join(home, 'work');
+  mkdirSync(join(work, 'here'), { recursive: true });
+  const put = project => {
+    const memory = join(home, 'projects', project, 'memory');
+    mkdirSync(memory, { recursive: true });
+    writeFileSync(join(memory, 'n.md'), 'A note');
+    return dirname(memory);
+  };
+  const cwd = join(work, 'here');
+  writeFileSync(join(put(slug(cwd)), 's.jsonl'), JSON.stringify({ cwd }));
+  put(slug(join(work, 'old-app')));
+  const fresh = await serve({ port: 0 });
+  const list = await (await fetch(`http://127.0.0.1:${fresh.address().port}/api/notes`)).json();
+  fresh.close();
+  const names = list.map(n => n.project);
+  assert.ok(names.includes('here') && names.includes('old-app'), names.join());
 });
 
 test('streams calls as they are appended, without what people said or any credential', async () => {
