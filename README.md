@@ -13,7 +13,7 @@ It needs Node 22 or later and installs nothing else.
 
 ## Gates
 
-Ten checks run before a tool does something, or when Claude says it is finished. They are silent until they stop something, and then they say why and what to do instead.
+Eleven checks run before a tool does something, or when Claude says it is finished. They are silent until they stop something, and then they say why and what to do instead.
 
 | Gate         | What it stops                                                                      |
 | ------------ | ---------------------------------------------------------------------------------- |
@@ -23,6 +23,7 @@ Ten checks run before a tool does something, or when Claude says it is finished.
 | `sweep`      | `git add -A`, which also stages scratch files and other agents' half-finished work |
 | `namespace`  | On Windows, a Git Bash or WSL path given to a tool that cannot open it             |
 | `escapes`    | An inline script whose `\b` or `C:\new` would reach the disk as something else     |
+| `mute`       | Switching off a lint rule, a type check or a test without saying why               |
 | `repeat`     | A call that has just failed three times, unchanged                                 |
 | `unproven`   | "All tests pass" when nothing in the turn ran them                                 |
 | `walkpast`   | A defect that was noticed and left                                                 |

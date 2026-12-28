@@ -144,6 +144,38 @@ test('foreign path namespaces are corrected on Windows only', () => {
   assert.equal(verdict(write('/tmp/a.js', '', 'linux')), 'pass');
 });
 
+test('a check may be switched off only with a reason', () => {
+  const edit = (new_string, old_string = 'x') =>
+    verdict(judge('PreToolUse', { tool: 'Edit', input: { old_string, new_string } }));
+  for (const bare of [
+    '// eslint-disable-next-line no-undef\nfoo();',
+    '/* eslint-disable */',
+    '// @ts-ignore\nfoo();',
+    'x = f()  # type: ignore',
+    'import os  # noqa',
+    "it.skip('adds up the total price', () => {});",
+    '@pytest.mark.skip\ndef test_total(): ...',
+    '#[ignore]\nfn total() {}',
+  ])
+    assert.equal(edit(bare), 'mute:deny', bare);
+  for (const fine of [
+    '// eslint-disable-next-line no-undef -- set by the page that loads this\nfoo();',
+    '// The types are wrong upstream, see #412.\n// @ts-expect-error\nfoo();',
+    '// @ts-expect-error the overload is missing upstream\nfoo();',
+    'x = f()  # type: ignore[arg-type]',
+    'x = f()  # type: ignore  # stubs lag behind 2.1',
+    'from a import b  # noqa: F401',
+    "// Flaky until the clock is faked.\nit.skip('adds up', () => {});",
+    '@pytest.mark.skip(reason="needs a GPU")\ndef test_total(): ...',
+    '@pytest.mark.skipif(WINDOWS, reason="posix only")',
+    'array.skip(3);',
+  ])
+    assert.equal(edit(fine), 'pass', fine);
+  const old = "it.skip('a', f);";
+  assert.equal(edit(`${old}\nconst b = 1;`, old), 'pass');
+  assert.equal(edit('const b = 1;', old), 'pass');
+});
+
 test('the same failing call is stopped on the fourth try, not before', () => {
   const failed = { tool: 'Bash', input: { command: 'make' }, failed: true };
   const again = history => verdict(judge('PreToolUse', { ...failed, history }));
