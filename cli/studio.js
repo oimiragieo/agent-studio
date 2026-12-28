@@ -2,7 +2,7 @@
 // The studio command. Each verb prints something useful to a person; --json serves agents.
 import { readFileSync, statSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { forget, harvest, learn } from '../src/dream.js';
+import { drop, forget, harvest, learn } from '../src/dream.js';
 import { redact } from '../src/gates.js';
 import { listingCost, pick } from '../src/pick.js';
 import { replay, search, skillUse, transcripts } from '../src/replay.js';
@@ -27,6 +27,7 @@ const HELP = `studio <command>
                     --sessions <n>    how many to read (default 20)
                     --project <name>  only this folder of ~/.claude/projects
   learn <file>    check a proposed lesson against its evidence, then write it to memory
+  drop <file>     remember why an idea was turned down, so that it is not judged again
   forget <name>   undo a lesson that a dream wrote
 
   yard            watch your sessions as a model railway, in the browser
@@ -166,6 +167,11 @@ const commands = {
         ? `Wrote ${result.path}`
         : ['Not written:', ...result.objections.map(o => `  - ${o}`)].join('\n')
     );
+  },
+
+  drop() {
+    drop(JSON.parse(readFileSync(words[0], 'utf8')));
+    print({ dropped: true }, () => 'Remembered. The next harvest will say so.');
   },
 
   async yard() {

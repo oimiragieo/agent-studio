@@ -18,6 +18,8 @@ Most dreams should teach one or two things, and "nothing new" is a good result. 
 
    A pattern with a `lesson` already has a note. If `since` is above zero the note is not working, so rewrite it, turn it into a gate, or drop it.
 
+   A pattern with `dropped` was turned down before, for the reason given. Leave it, unless you have new evidence that answers that reason.
+
 3. **Pick the right home.** Only some lessons are memory:
 
    | The lesson is                        | Where it goes                                                 |
@@ -42,6 +44,8 @@ Most dreams should teach one or two things, and "nothing new" is a good result. 
    ```
 
 5. **Have it attacked.** Give the drafts to the `skeptic` agent, all in one go, without your reasoning. Drop what it refutes. Do not argue on a draft's behalf.
+
+   For each pattern you or the skeptic turned down, run `studio.js drop <file>` with `{"project", "signature", "reason"}`, so that the next dream does not pay to judge it again.
 
 6. **Write.** `studio.js learn <file>` checks every quote against the transcript before it writes. If it objects, fix the evidence or drop the note. Never write to the memory folder by hand to get around it.
 
