@@ -20,7 +20,8 @@ const YARD = /^\/yard\/(?:[\w-]+\/)?[\w-]+(?:\.[\w-]+)*\.(?:html|js|css|woff2)$/
 export function serve({ port = 4175, extra = [] } = {}) {
   let shelf;
   const loadShelf = async () => {
-    const used = await skillUse(transcripts(20));
+    // Someone is waiting, and transcripts reach gigabytes, so read only the recent end of each.
+    const used = await skillUse(transcripts(20), 32 * 1024 * 1024);
     return shelves({ extra }).map(({ name, description, shelf: from }) => ({
       name,
       description,

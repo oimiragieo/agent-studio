@@ -102,6 +102,10 @@ for (const [expected, list] of Object.entries(BASH))
     test(`bash ${expected}: ${JSON.stringify(command).slice(0, 80)}`, () =>
       assert.equal(verdict(bash(command)), expected));
 
+test('says where a bare * would strike', () => {
+  assert.match(bash('cd / && rm -rf *').why, /recursively in \/, which/);
+});
+
 test('git may discard changes when there are none to lose', () => {
   assert.equal(verdict(bash('git reset --hard origin/main', 0)), 'pass');
   assert.equal(verdict(bash('git reset --hard origin/main', undefined)), 'wipe:ask');
