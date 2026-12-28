@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { skillUse, turns } from '../src/replay.js';
+import { search, skillUse, turns } from '../src/replay.js';
 import { frontmatter, shelves } from '../src/shelf.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'studio-shelf-'));
@@ -61,4 +61,24 @@ test('transcripts split into turns with real line numbers, and skill use is coun
     ]
   );
   assert.equal((await skillUse([{ path }])).get('tdd'), 2);
+});
+
+test('search finds what was said, not what tools printed, and hides credentials', async () => {
+  const path = join(dir, 'said.jsonl');
+  const key = 'gh' + 'p_' + 'aB3dE5fG7hJ9kL2mN4pQ6rS8tU1vW3xY5zA7';
+  const rows = [
+    { type: 'user', message: { content: `Keep SQLite in C:\\Data, not Postgres. Key: ${key}` } },
+    { type: 'user', message: { content: [{ type: 'tool_result', content: 'sqlite postgres' }] } },
+    { type: 'assistant', message: { content: [{ type: 'text', text: 'SQLite it is.' }] } },
+  ];
+  writeFileSync(path, rows.map(r => JSON.stringify(r)).join('\n'));
+  const files = [{ path, project: 'app', session: 'said' }];
+  const [hit, ...rest] = await search('postgres c:\\data', files);
+  assert.equal(rest.length, 0);
+  assert.equal(hit.who, 'person');
+  assert.equal(hit.line, 1);
+  assert.ok(!hit.quote.includes(key));
+  assert.equal((await search('sqlite', files)).length, 2);
+  assert.equal((await search('sqlite', files, 1)).length, 1);
+  assert.deepEqual(await search(' ', files), []);
 });
