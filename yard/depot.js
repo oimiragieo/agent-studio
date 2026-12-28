@@ -60,7 +60,7 @@ export function createDepot(world, $) {
     const opened = all.filter(s => s.used).length;
     $('#stock').textContent =
       `${all.length} skills are stacked here, ${tokens} tokens to list in full. ` +
-      `The ${opened} yellow ones were opened in your latest sessions. Taller crates cost more.`;
+      `The ${opened} yellow ones were opened in your last 20 sessions. Taller crates cost more.`;
     const rise = (t, i) => Math.min(1, Math.max(0, t * 2 - i / shelf.length));
     await world.tween(1.4, t => shelf.forEach((_, i) => stand(i, rise(t, i))));
     crates.computeBoundingSphere();

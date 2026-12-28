@@ -1,5 +1,5 @@
 // What would the gates have done to sessions that already happened? The honest way to tune one.
-import { createReadStream, readdirSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { judge, redact } from './gates.js';
 import { claudeHome } from './home.js';
@@ -101,15 +101,30 @@ export async function search(phrase, files, limit = 20) {
   return hits;
 }
 
-/** How often each skill was opened, by name, in the last `bytes` of each transcript. */
+/** The transcripts of the agents a session started. */
+function agentsOf({ path }) {
+  const dir = join(path.slice(0, -'.jsonl'.length), 'subagents');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter(name => name.endsWith('.jsonl'))
+    .map(name => ({ path: join(dir, name), size: statSync(join(dir, name)).size }));
+}
+
+/**
+ * How often each skill was opened, by name, in the last `bytes` of each transcript:
+ * by Claude, by the agents it started, or by someone typing its name.
+ */
 export async function skillUse(files, bytes = Infinity) {
   const used = new Map();
-  for (const { path, size = 0 } of files) {
+  const count = name => used.set(name, (used.get(name) ?? 0) + 1);
+  for (const { path, size = 0 } of files.flatMap(f => [f, ...agentsOf(f)])) {
     for await (const line of linesOf(path, Math.max(0, size - bytes))) {
-      if (!line.includes('"name":"Skill"')) continue;
-      for (const { tool, input: asked } of events([line]))
-        if (tool === 'Skill' && asked.skill)
-          used.set(asked.skill, (used.get(asked.skill) ?? 0) + 1);
+      if (!line.includes('"name":"Skill"') && !line.includes('<command-name>')) continue;
+      for (const { kind, tool, input: asked, text } of events([line])) {
+        if (tool === 'Skill' && asked.skill) count(asked.skill);
+        const typed = kind === 'injected' && /^\s*<command-name>\/([\w:-]+)</.exec(text);
+        if (typed) count(typed[1]);
+      }
     }
   }
   return used;

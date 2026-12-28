@@ -43,12 +43,34 @@ export const readAgents = dir =>
     return name && { name, description, model, tools };
   });
 
+function json(path) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+const prefixed = (plugin, skills) => skills.map(s => ({ ...s, name: `${plugin}:${s.name}` }));
+
+/** Skills from the plugins that are switched on, under the names Claude knows them by. */
+function pluginSkills() {
+  const { plugins = {} } = json(join(claudeHome(), 'plugins', 'installed_plugins.json'));
+  const { enabledPlugins = {} } = json(join(claudeHome(), 'settings.json'));
+  return Object.entries(plugins).flatMap(([id, installs]) => {
+    const plugin = id.split('@')[0];
+    const path = enabledPlugins[id] && installs.at(-1)?.installPath;
+    return path ? prefixed(plugin, readSkills(join(path, 'skills'), `${plugin} plugin`)) : [];
+  });
+}
+
 /** Every shelf the picker can take from. A later copy of the same name is dropped. */
 export function shelves({ project = process.cwd(), extra = [] } = {}) {
   const all = [
     ...readSkills(join(project, '.claude', 'skills'), 'project'),
     ...readSkills(join(claudeHome(), 'skills'), 'yours'),
-    ...readSkills(join(ROOT, 'skills'), 'studio'),
+    ...pluginSkills(),
+    ...prefixed('agent-studio', readSkills(join(ROOT, 'skills'), 'studio')),
     ...extra.flatMap(dir =>
       readSkills(existsSync(join(dir, 'skills')) ? join(dir, 'skills') : dir, dir)
     ),
