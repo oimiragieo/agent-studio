@@ -92,7 +92,9 @@ const commands = {
   async census() {
     const files = recent();
     const used = await skillUse(files);
-    const installed = shelves({ extra: values.from }).filter(s => s.shelf !== 'studio');
+    const installed = shelves({ extra: values.from }).filter(
+      s => !['studio', 'library'].includes(s.shelf)
+    );
     const all = installed.map(s => ({
       ...s,
       cost: listingCost(s),

@@ -29,13 +29,15 @@ Write down what will have to be done to make this, including what they did not s
 
 ## 3. Find a skill for each job
 
-Search once per job, in plain words. This looks in the project, their own library and Agent Studio:
+Search once per job, in plain words. This looks in the project, in the skills they have, and in Agent Studio's own library of short playbooks:
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/cli/studio.js" pick "people sign in and pay" --limit 5 --json
 ```
 
-If jobs are left over, look in ECC as it is today. Never name an ECC skill from memory:
+A result whose `shelf` is `library` needs no installing and takes no room: open its `path` and follow it when that job comes.
+
+The library already holds the best of ECC. Only if jobs are left over, or they ask for ECC itself, look in ECC as it is today. Never name an ECC skill from memory:
 
 ```bash
 git clone --depth 1 https://github.com/affaan-m/ECC <new temporary folder>
@@ -57,7 +59,7 @@ Save it as `.claude/studio-plan.md`, so that later sessions know which skill to 
 # Plan: <what they are making>
 
 **Understood:** <what it is, what matters most, what you decided for them>
-**Sources:** <their library, and the ECC commit if you used it>
+**Sources:** <their library, the library, and the ECC commit if you used it>
 
 | Job | Skill | When to use it |
 | --- | ----- | -------------- |
@@ -68,7 +70,7 @@ Save it as `.claude/studio-plan.md`, so that later sessions know which skill to 
 
 ## 5. Carry it out
 
-Their answers are the go-ahead. Skills from their own library are already installed. Copy the others, whole folder each, into `.claude/skills/` (or `~/.claude/skills/` for every project). Never replace one they have. Check that each arrived, and delete the copy of ECC.
+Their answers are the go-ahead. Their own skills are already installed, and playbooks stay where they are: a later session finds one again by its name with the same search. Copy the rest, whole folder each, into `.claude/skills/` (or `~/.claude/skills/` for every project). Never replace one they have. Check that each arrived, and delete any copy of ECC.
 
 A new skill may not show up by name until the next session. Until then, open its `SKILL.md` and follow it.
 

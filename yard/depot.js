@@ -8,7 +8,7 @@ import * as THREE from './vendor/three.js';
 
 const LIMIT = 6;
 const PER_ROW = 34;
-const ROWS = 21; // shortcut: 714 crates fit in the yard, stack them in layers if a library outgrows it
+const ROWS = 24; // shortcut: 816 crates fit in the yard, stack them in layers if a library outgrows it
 
 const text = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
 
@@ -47,20 +47,22 @@ export function createDepot(world, $) {
     const response = await fetch('/api/shelf');
     if (!response.ok) throw new Error(`the server answered ${response.status}`);
     const all = await response.json();
-    all.sort((a, b) => b.used - a.used || a.name.localeCompare(b.name));
+    const ours = skill => Number(skill.shelf === 'library');
+    all.sort((a, b) => b.used - a.used || ours(b) - ours(a) || a.name.localeCompare(b.name));
     shelf = all.slice(0, PER_ROW * ROWS);
     const material = new THREE.MeshStandardMaterial({ roughness: 0.7 });
     crates = new THREE.InstancedMesh(box(0.36, 1, 0.38), material, shelf.length);
     crates.castShadow = crates.receiveShadow = true;
-    const [used, idle] = [new THREE.Color(0xf7c331), new THREE.Color(0x8c8478)];
-    shelf.forEach((skill, i) => crates.setColorAt(i, skill.used ? used : idle));
+    const [used, free, idle] = [0xf7c331, 0x3f7fc4, 0x8c8478].map(c => new THREE.Color(c));
+    shelf.forEach((s, i) => crates.setColorAt(i, s.used ? used : ours(s) ? free : idle));
     world.scene.add(crates);
 
     const tokens = all.reduce((n, s) => n + s.cost, 0).toLocaleString('en');
     const opened = all.filter(s => s.used).length;
     $('#stock').textContent =
       `${all.length} skills are stacked here, ${tokens} tokens to list in full. ` +
-      `The ${opened} yellow ones were opened in your last 20 sessions. Taller crates cost more.`;
+      `The ${opened} yellow ones were opened in your last 20 sessions. Taller crates cost more, ` +
+      'and the flat blue ones are the library, which costs nothing until it is opened.';
     const rise = (t, i) => Math.min(1, Math.max(0, t * 2 - i / shelf.length));
     await world.tween(1.4, t => shelf.forEach((_, i) => stand(i, rise(t, i))));
     crates.computeBoundingSphere();
@@ -86,7 +88,7 @@ export function createDepot(world, $) {
     const from = stand(i);
     stand(i, 0);
     const h = height(skill);
-    const color = skill.used ? 0xf7c331 : 0xb08d57;
+    const color = skill.used ? 0xf7c331 : skill.shelf === 'library' ? 0x3f7fc4 : 0xb08d57;
     const crate = add(world.scene, box(1.2, h, 0.55), paint(color), from.toArray());
     loaded.push({ i, crate });
     const to = flats[slot].position.clone().setY(0.67 + h / 2);

@@ -38,10 +38,12 @@ Switch any off in the plugin's settings, under `gates_off`. To see what they wou
 | Say                                    | What happens                                                                                             |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `/agent-studio:yard`                   | Opens the railway: live sessions to ride along with, a game against the gates, and your skills as crates |
-| `/agent-studio:pick an online shop`    | Finds the few skills that fit, in your library or a collection such as ECC                               |
+| `/agent-studio:pick an online shop`    | Finds the few skills that fit, in the library, in your own skills or in ECC                              |
 | `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence                         |
 | `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                                      |
 | `/agent-studio:inspect`                | Independent agents use, look at and attack your work until a fresh one finds nothing                     |
+
+Behind them is [the library](library/README.md): one short playbook per topic, merged from the best of [ECC](https://github.com/affaan-m/ECC) and the previous Agent Studio. It takes up no room in your sessions. `pick` opens the few that a job needs, so nothing has to be installed.
 
 ## Agents
 
@@ -80,7 +82,8 @@ Load a checkout with `claude --plugin-dir .`. Before you change a gate, run `stu
 | `src/`              | The gates, shell parser, picker and dreaming. The first three do no I/O and run in a browser |
 | `cli/`              | The hook process and the `studio` command                                                    |
 | `yard/`             | The railway. No build step                                                                   |
-| `skills/` `agents/` | What Claude reads                                                                            |
+| `skills/` `agents/` | What Claude lists                                                                            |
+| `library/`          | Playbooks that Claude opens when a job needs them                                            |
 | `scripts/channels/` | The Telegram daemon from the previous version, on its own                                    |
 
 The previous version is at the tag [`v3-legacy`](https://github.com/oimiragieo/agent-studio/tree/v3-legacy).
