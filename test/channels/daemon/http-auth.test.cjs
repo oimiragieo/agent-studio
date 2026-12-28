@@ -44,4 +44,11 @@ describe('channel daemon HTTP auth', () => {
       false
     );
   });
+
+  it('answers a long padded header at once', () => {
+    const headers = { authorization: `Bearer ${' '.repeat(100000)}\n` };
+    const started = performance.now();
+    assert.equal(isAuthorizedDaemonRequest({ headers }, { pathname: '/event', token: 't' }), false);
+    assert.ok(performance.now() - started < 1000); // Quadratic matching takes over ten seconds.
+  });
 });

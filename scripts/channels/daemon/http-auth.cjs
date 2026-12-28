@@ -30,7 +30,7 @@ function getDaemonApiToken(env = process.env) {
 
 function getBearerToken(req) {
   const raw = req?.headers?.authorization || req?.headers?.Authorization || '';
-  const match = String(raw).match(/^Bearer\s+(.+)$/i);
+  const match = String(raw).match(/^Bearer\s(.+)$/i);
   return match ? match[1].trim() : '';
 }
 
