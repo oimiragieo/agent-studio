@@ -8,6 +8,7 @@ import { listingCost, pick } from '../src/pick.js';
 import { replay, search, skillUse, transcripts } from '../src/replay.js';
 import { serve } from '../src/serve.js';
 import { shelves } from '../src/shelf.js';
+import { stale } from '../src/stale.js';
 
 const HELP = `studio <command>
 
@@ -29,6 +30,8 @@ const HELP = `studio <command>
   learn <file>    check a proposed lesson against its evidence, then write it to memory
   drop <file>     remember why an idea was turned down, so that it is not judged again
   forget <name>   undo a lesson that a dream wrote
+  stale           memory notes that point at files which are gone
+                    --project <name>  only this folder of ~/.claude/projects
 
   yard            watch your sessions as a model railway, in the browser
                     --port <n>        default 4175
@@ -174,6 +177,23 @@ const commands = {
   drop() {
     drop(JSON.parse(readFileSync(words[0], 'utf8')));
     print({ dropped: true }, () => 'Remembered. The next harvest will say so.');
+  },
+
+  stale() {
+    const notes = stale(values.project);
+    print(notes, () =>
+      notes.length
+        ? [
+            `${notes.length} notes point at something that is gone. That is a reason to read them, not proof that they are wrong.`,
+            ...notes
+              .slice(0, 15)
+              .map(
+                n =>
+                  `\n  ${n.path}\n    ${n.missing.length} gone: ${clip(n.missing.join(', '), 150)}`
+              ),
+          ].join('\n')
+        : 'Every file that your notes point at is still there.'
+    );
   },
 
   async yard() {
