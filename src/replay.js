@@ -1,7 +1,7 @@
 // What would the gates have done to sessions that already happened? The honest way to tune one.
 import { createReadStream, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { judge } from './gates.js';
+import { judge, redact } from './gates.js';
 import { claudeHome } from './home.js';
 import { calls, currentTurn, events } from './transcript.js';
 
@@ -56,6 +56,49 @@ export async function* turns(path) {
     batch.push(...found);
   }
   if (batch.length) yield batch;
+}
+
+/**
+ * Where people or Claude said something, newest session first. Every word must be in one message.
+ * At most three places per session, so that one long talk cannot hide all the others.
+ */
+export async function search(phrase, files, limit = 20) {
+  const words = phrase.toLowerCase().split(/\s+/).filter(Boolean);
+  // As they appear in the file, where quotes and backslashes are escaped.
+  const raw = words.map(w => JSON.stringify(w).slice(1, -1));
+  const hits = [];
+  if (!words.length) return hits;
+  for (const { path, project, session } of files) {
+    let line = 0;
+    let here = 0;
+    for await (const row of linesOf(path)) {
+      line++;
+      if (here === 3) break;
+      if (!/"type":"(user|assistant)"/.test(row)) continue;
+      const lower = row.toLowerCase();
+      if (!raw.every(w => lower.includes(w))) continue;
+      for (const { kind, text, time } of events([row])) {
+        if (kind !== 'user' && kind !== 'text') continue;
+        const at = text.toLowerCase().indexOf(words[0]);
+        if (!words.every(w => text.toLowerCase().includes(w))) continue;
+        // Redact before cutting: half a credential no longer looks like one.
+        const quote = redact(text.slice(Math.max(0, at - 400), at + 600)).replace(/\s+/g, ' ');
+        // Resumed sessions carry copies of what was said before.
+        if (hits.some(h => h.quote === quote)) continue;
+        here++;
+        hits.push({
+          project,
+          session,
+          line,
+          time,
+          who: kind === 'user' ? 'person' : 'claude',
+          quote,
+        });
+        if (hits.length === limit) return hits;
+      }
+    }
+  }
+  return hits;
 }
 
 /** How often each skill was opened, by name, in the last `bytes` of each transcript. */

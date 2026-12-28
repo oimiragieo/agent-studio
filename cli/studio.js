@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import { forget, harvest, learn } from '../src/dream.js';
 import { redact } from '../src/gates.js';
 import { listingCost, pick } from '../src/pick.js';
-import { replay, skillUse, transcripts } from '../src/replay.js';
+import { replay, search, skillUse, transcripts } from '../src/replay.js';
 import { serve } from '../src/serve.js';
 import { shelves } from '../src/shelf.js';
 
@@ -18,6 +18,10 @@ const HELP = `studio <command>
                     --sessions <n>    how many recent sessions to read (default 20)
   replay          what the gates would have stopped in your recent sessions
                     --sessions <n>    how many to read (default 20)
+
+  search "<words>"  what you and Claude said about something, with session and line
+                    --sessions <n>    how many recent sessions to read (default 20)
+                    --project <name>  only this folder of ~/.claude/projects
 
   harvest         mistakes that recur across sessions, with evidence, for the dream skill
                     --sessions <n>    how many to read (default 20)
@@ -103,6 +107,20 @@ const commands = {
       }
       return lines.join('\n');
     });
+  },
+
+  async search() {
+    const hits = await search(words.join(' '), recent());
+    print(hits, () =>
+      hits.length
+        ? hits
+            .map(
+              h =>
+                `${h.time?.slice(0, 10)}  ${h.who}  ${h.session}:${h.line}\n    ${clip(h.quote, 300)}`
+            )
+            .join('\n')
+        : `Nobody said that in the last ${values.sessions} sessions. Try --sessions 200 or fewer words.`
+    );
   },
 
   async harvest() {
