@@ -136,8 +136,10 @@ export async function skillUse(files, bytes = Infinity) {
 
 export async function replay(files, platform = process.platform) {
   const report = { sessions: 0, calls: 0, turns: 0, fires: [] };
-  for (const { path, project } of files) {
-    report.sessions++;
+  // Agents make most of the calls in some sessions, and the gates judge those too.
+  const all = files.flatMap(f => [f, ...agentsOf(f).map(a => ({ ...a, project: f.project }))]);
+  for (const { path, project, agent } of all) {
+    if (!agent) report.sessions++;
     for await (const batch of turns(path)) {
       const made = calls(batch);
       made.forEach(({ tool, input, line }, i) => {
@@ -153,7 +155,7 @@ export async function replay(files, platform = process.platform) {
             on: input.command ?? input.file_path,
           });
       });
-      const turn = currentTurn(batch);
+      const turn = agent ? undefined : currentTurn(batch);
       if (!turn?.text) continue;
       report.turns++;
       const verdict = judge('Stop', turn);
