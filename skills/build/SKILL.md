@@ -37,9 +37,9 @@ Sign-in, payments, permissions, personal data and database changes are at least 
 
 ## 3. Cut it into slices
 
-Each slice is something a person could use or see, thin enough to finish and merge by itself. The first one goes through every layer, however plainly: that is where the unpleasant surprises are. "All the database work" is not a slice.
+Each slice is something a person could use or see, thin enough to finish and merge by itself. The first one goes through every layer, however plainly: that is where the unpleasant surprises are. "All the database work" is not a slice. Neither is something nobody asked for, or a step that only reports.
 
-Write them to `build-plan.md` in the project folder, each with the sentence that will prove it: "a second click on Pay does not charge twice". Tick them off as you go, and note what you decided and why. A later session continues from this file. Delete it when everything is done.
+Write them to `build-plan.md` in the project folder, each with the sentence that will prove it: "a second click on Pay does not charge twice". Tick them off as you go, and note what you decided and why, what you changed outside the project, and exact values that later slices need. If a slice fails and you try again, write what will be different this time. If nothing is, stop and say so. A later session continues from this file. Delete it when everything is done.
 
 ## 4. Make it
 

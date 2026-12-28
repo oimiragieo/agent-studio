@@ -1,7 +1,7 @@
 ---
 name: mcp-server
 description: Use when building, extending, debugging or installing an MCP server, or connecting Claude or another assistant to your own service, database or API, and when a connector does not start, its tools are not used, or a tool answer is too long. Covers whether you need one, choosing tools, local or remote, errors, login, safety and testing with a real client.
-from: ecc/mcp-server-patterns, ecc/mcp-dependency-review, agent-studio/mcp-builder, agent-studio/mcp-catalog, agent-studio/mcp-developer
+from: ecc/mcp-server-patterns, ecc/mcp-dependency-review, agent-studio/mcp-builder, agent-studio/mcp-catalog, agent-studio/mcp-developer, noca/controller-errors, noca/local-mcp
 ---
 
 # MCP server
@@ -39,6 +39,7 @@ The usual mistake is to mirror the API: one tool per endpoint, raw JSON back. Th
 - Give each outgoing call a timeout shorter than the client's, and return an error yourself.
 - Catch unexpected errors too. Log the detail, return a short message with a reference. Stack traces and upstream messages can contain tokens.
 - The model will repeat a write after a timeout. Take an idempotency key or check whether it already happened.
+- Put "can be retried" in every error, as a field. Rate limit, busy, unavailable: yes. A timeout or a crash halfway: unknown, so say whether the work had started. Everything else: no. Make the code that builds an error demand the field.
 
 ## Local or remote
 
@@ -72,7 +73,7 @@ SDK method names have changed between versions. Read the types of the installed 
 
 - `npx -y package` runs whatever is newest at every start. Pin the exact version, or the digest for a container image, and read the changes before updating.
 - Its tool descriptions go straight into the model's context. Read them as you would read code.
-- Do not commit a config with keys in it. Refer to environment variables.
+- Do not commit a config with keys in it. Refer to environment variables. Refuse a server address with a user name, a query or a fragment in it: that is where keys end up.
 
 ## Prove it
 

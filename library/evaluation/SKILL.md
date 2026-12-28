@@ -1,7 +1,7 @@
 ---
 name: evaluation
 description: Use when you need to know whether an AI feature, prompt, model or agent is good enough, whether a change made it better or worse, which model or tool to choose, or whether an AI judge can be trusted. Covers building a test set, choosing graders, checking a model that grades, how many runs a claim needs, and the ways a score lies.
-from: ecc/eval-harness, ecc/agent-eval, ecc/agent-evaluator, agent-studio/agent-evaluation, agent-studio/judge-verification, agent-studio/model-benchmark
+from: ecc/eval-harness, ecc/agent-eval, ecc/agent-evaluator, agent-studio/agent-evaluation, agent-studio/judge-verification, agent-studio/model-benchmark, noca/failure-analysis, noca/whitepaper
 ---
 
 # Evaluation
@@ -28,7 +28,7 @@ Use the first one that can decide the matter:
 
 For agents grade the outcome, not the route. A required order of tool calls fails valid solutions. Check the route only for what must never happen.
 
-Look at how a case fails. "Grader rejected a right answer" is common, and it is a bug in the eval.
+Look at how a case fails. "Grader rejected a right answer" is common, and it is a bug in the eval. Give each failure one label from a fixed list: the agent was wrong, the grader was wrong, the task was unclear, the environment broke, it ran out of steps, it gave up. Add what was expected and what came. One that nobody analysed is listed as such, with the reason.
 
 ## A model as judge
 
@@ -59,6 +59,7 @@ Look at how a case fails. "Grader rejected a right answer" is common, and it is 
 - Fix the start state per run (commit, database, empty cache) and see that no answer key is within reach: a later commit in the git history, the test file, a results folder.
 - Compare cost and time per **solved** task, retries included, and the slowest 5 percent beside the median.
 - Read ten transcripts of each before believing the table.
+- Look for made-up evidence: a screenshot that does not show what it is said to show, one picture used for two claims, tool output typed by hand. In one published run this caused most of the zero scores, some of them for work that was otherwise nearly perfect.
 
 ## Keep it in use
 

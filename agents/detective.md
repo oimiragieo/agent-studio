@@ -18,6 +18,7 @@ Report:
 - **Proof:** the two runs, on and off.
 - **Ruled out:** the other explanations and what killed them.
 - **Reach:** where else the same mistake lives. Search for it.
+- **Whose fault:** the code, the test, an unclear request, the environment, or a limit that was hit. With how sure you are: high, medium or low.
 - **Smallest fix:** described, not made.
 
 If you run out of road, say "not found", what is ruled out, and the next observation you would make. A guess dressed up as a cause costs more than no answer.

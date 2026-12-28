@@ -1,7 +1,7 @@
 ---
 name: api-design
 description: "Use when designing, changing or reviewing an API: REST endpoints, GraphQL schema, webhooks, a contract between frontend and backend, or connecting to another company's API. Covers lists and paging, errors, retries and duplicate requests, what counts as a breaking change, versioning, OpenAPI contracts, and connectors that fit the codebase."
-from: ecc/api-design, ecc/contract-first, ecc/api-connector-builder, agent-studio/api-development-expert, agent-studio/graphql-expert, agent-studio/graphql-pro, agent-studio/api-designer, agent-studio/dynamic-api-integration
+from: ecc/api-design, ecc/contract-first, ecc/api-connector-builder, agent-studio/api-development-expert, agent-studio/graphql-expert, agent-studio/graphql-pro, agent-studio/api-designer, agent-studio/dynamic-api-integration, noca/controller-errors
 ---
 
 # API design
@@ -25,7 +25,7 @@ Naming and verbs are the easy part. APIs go wrong on what is left unsaid: what n
 
 ## Errors
 
-- Give each a stable `code` for programs, a message for people, the field it concerns, and a request ID. With no house style, use `application/problem+json` (RFC 9457, which replaced 7807).
+- Give each a stable `code` for programs, a message for people, the field it concerns, and a request ID. With no house style, use `application/problem+json` (RFC 9457, which replaced 7807). Say in the body whether a retry can help. For a timeout the honest answer is "unknown", with a way to look it up.
 - For another customer's object return 404, the same as for a missing one. 403 confirms that it exists.
 - Work that takes longer than a request: 202 with a status URL.
 - Batch calls: state whether all succeed or each item has its own result.

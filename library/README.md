@@ -1,6 +1,6 @@
 # The library
 
-One short playbook per topic, merged from the best of two much larger collections: [ECC](https://github.com/affaan-m/ECC) and the previous Agent Studio. Between them those hold about 670 skills and 184,000 lines.
+One short playbook per topic, merged from the best of two much larger collections, [ECC](https://github.com/affaan-m/ECC) and the previous Agent Studio, which hold about 670 skills and 184,000 lines between them. What NVIDIA learned about agents that use a computer comes from [NOCA](https://github.com/NVIDIA/NOCA).
 
 Claude Code never lists these, so they take up no room in a session. `/agent-studio:pick` and `/agent-studio:build` find the few that fit a job and open them then.
 
@@ -8,7 +8,9 @@ A playbook says only what a strong model would otherwise get wrong, forget or ch
 
 ## Credit
 
-The text is new, and the knowledge is in good part ECC's, used under its licence:
+Where `from` says `noca/`, the ideas come from NVIDIA-Labs Open Computer Agent (NOCA), Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES, Apache License 2.0. They are in our own words, and none of its code or text is copied here. The same holds for the gates `resend` and `unproven` and for the handoff after a compaction.
+
+Everything else is new text too, and the knowledge is in good part ECC's, used under its licence:
 
 > MIT License
 >

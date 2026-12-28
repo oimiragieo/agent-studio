@@ -1,7 +1,7 @@
 ---
 name: browser-testing
 description: 'Use when checking a website or web app in a real browser: does the button work, test the login or checkout, check it on a phone, click through it before launch, write or fix Playwright end-to-end tests, or find out why they are flaky. Covers safe targets, waiting correctly, dead buttons, screenshots, mobile widths, accessibility, and test runs that pass falsely.'
-from: ecc/e2e-testing, ecc/browser-qa, ecc/click-path-audit, ecc/e2e-runner, ecc/react-testing, agent-studio/qa-workflow
+from: ecc/e2e-testing, ecc/browser-qa, ecc/click-path-audit, ecc/e2e-runner, ecc/react-testing, agent-studio/qa-workflow, noca/verification
 ---
 
 # Browser testing
@@ -80,3 +80,4 @@ expect((await saved).ok()).toBe(true);
 - False pass: screenshot baselines that were just created or updated. Someone must look at the images. They differ per operating system, so make them where CI runs.
 - False pass: the success message appears but nothing was saved. Reload, or read the record back.
 - Break the feature on purpose once. The test for it must go red.
+- False pass: it was already so before you clicked. Check the state first, and expect it to change.

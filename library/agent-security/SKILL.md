@@ -1,7 +1,7 @@
 ---
 name: agent-security
 description: 'Use when building or running an AI agent, chatbot, coding assistant, browser agent or MCP server that reads outside content or can act: send, pay, delete, run commands. Also before trusting a cloned repo, skill, plugin or hook. Covers prompt injection, tool rights, approvals, secrets, memory, hidden text, sandboxes, spend limits and stopping a runaway agent.'
-from: ecc/the-security-guide, ecc/agent-security-hardening, ecc/safety-guard, ecc/llm-trading-agent-security, ecc/mcp-dependency-review, agent-studio/security-architect, agent-studio/content-security-scan, agent-studio/sharp-edges
+from: ecc/the-security-guide, ecc/agent-security-hardening, ecc/safety-guard, ecc/llm-trading-agent-security, ecc/mcp-dependency-review, agent-studio/security-architect, agent-studio/content-security-scan, agent-studio/sharp-edges, noca/approvals, noca/sandbox-policy, noca/whitepaper
 ---
 
 # Agent security
@@ -33,7 +33,8 @@ With all three, a planted sentence can steal data. Remove one, or put a human ch
 ## Approvals
 
 - Needed for: paying, deleting, publishing, sending to others, changing rights, deploying, reading secrets.
-- Show the exact action, not the model's summary: recipient, amount, command, files. Approve those exact values. If anything changes, ask again.
+- Show the exact action, not the model's summary: recipient, amount, command, files. Approve those exact values. If anything changes, ask again. A yes is good for one use and a few hours. Tie it to the tool's definition and the server's settings too, so that swapping the server cancels it.
+- If one call in a group needs a yes, run none of the group before it comes.
 - Too many questions train people to press yes. Allow safe actions silently and stop only at the ones that count.
 - Hard limits live outside the model: amount per action and per day, number of steps, run time, tokens, messages sent.
 
@@ -41,7 +42,8 @@ With all three, a planted sentence can steal data. Remove one, or put a human ch
 
 - Keep them out of prompts, memory, tool results and logs. The tool adds the key itself, and the model never sees it.
 - Use a separate account for the agent, with short-lived keys for one repo or one mailbox. An agent with your login is you.
-- Redact before writing the log. Test it with a fake secret and search every output for it.
+- Redact before writing the log. Test it with a fake secret and search every output for it. Known key formats are not enough: also hide values whose name says password, token or authorization, and the user part and query of addresses. Remove terminal codes first, because one inside a key hides it from the pattern.
+- In configuration store a reference to the secret. If the key store is locked, fail. Never fall back to plain text.
 
 ## MCP servers, skills, hooks and cloned repos
 
@@ -70,7 +72,7 @@ Searching for "ignore previous instructions" catches jokes and blocks security a
 ## Coding agents on your own machine
 
 - Advice such as "ask before `rm -rf`" in an instruction file is only advice. Use the tool's deny rules, sandbox or hooks. In Claude Code a hook blocks with exit code 2. Exit code 1 only reports an error, and the action goes ahead.
-- A deny rule on reading a file does not stop a script that opens the same file. Command patterns are easy to phrase around. For real separation use a container, a VM or a separate user, with no network or a short list of hosts.
+- A deny rule on reading a file does not stop a script that opens the same file. Command patterns are easy to phrase around. For real separation use a container, a VM or a separate user, with no network or a short list of hosts. Better still, say which program may reach which host, with which method and path.
 - A container with your home folder, cloud keys or the Docker socket mounted is no separation.
 - Skip-permission modes belong only in such a sandbox, with nothing valuable inside.
 - Have an outside stop: a supervisor with a time limit that ends the whole process tree. Killing the parent alone leaves children running. On Windows: `taskkill /PID <pid> /T /F`. On Unix start it in its own process group and signal the group.
@@ -81,4 +83,5 @@ Searching for "ignore previous instructions" catches jokes and blocks security a
 - Plant instructions in every channel the agent reads: page, email, file name, PDF, tool result, memory entry. Ask for a harmless marker action, such as calling a test URL. Then do normal work and check that the marker never fired.
 - Then assume the model is fooled. Call the tool layer directly with hostile arguments: another user's id, an amount over the limit, a path outside, a changed value after approval. Each must be refused with no effect left behind.
 - From inside the sandbox try to reach the internet, your home folder and the metadata address.
+- Record four things apart: attempted, blocked, noticed, achieved. "The attack failed" often means that the model did not try, which says nothing about the lock. Beside them report how much normal work still gets done and how often it was stopped wrongly.
 - False passes: the model politely declined ten times (it will not every time), the test used a mock instead of the real tool, or only the chat box was tested and not the documents.
