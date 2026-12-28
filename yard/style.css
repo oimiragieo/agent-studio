@@ -9,6 +9,7 @@
   --maroon: #6e1423;
   --green: #0a4f3a;
   --blue: #17407a;
+  --night: #35295f;
   --enamel: #f6f4ec;
   --ink: #12161a;
   --yellow: #f7c331;
@@ -72,6 +73,8 @@ body {
   mask: linear-gradient(#000, transparent 16%, transparent 90%, #000);
 }
 
+/* The stars are far away, and should be sharp. */
+[data-place='sky'] #lens,
 .plain #lens {
   display: none;
 }
@@ -143,6 +146,11 @@ nav a[href='#depot'],
 #depot {
   --sign: var(--blue);
   --plate: var(--blue);
+}
+nav a[href='#sky'],
+#sky {
+  --sign: var(--night);
+  --plate: var(--night);
 }
 nav a:hover {
   outline-color: var(--enamel);
@@ -247,13 +255,13 @@ input {
 #command {
   font: 14px var(--code);
 }
-#examples {
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
 }
-#examples button {
+.chips button {
   padding: 5px 12px;
   min-height: 34px;
   background: rgb(0 0 0 / 0.28);
@@ -263,28 +271,69 @@ input {
 #sum:not(:empty) {
   margin-top: 18px;
 }
-#picks {
+.finds {
   margin-top: 10px;
   padding: 0;
   list-style: none;
 }
-#picks li {
+.finds li {
   padding: 10px 0;
   border-top: 1px solid rgb(255 255 255 / 0.25);
 }
-#picks b {
+.finds b {
   overflow-wrap: anywhere;
 }
-#picks p {
+.finds p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
   font-size: 0.94rem;
 }
-#picks small {
+.finds small {
   font-size: 0.88rem;
   color: #c6d6ee;
+}
+
+.finds button {
+  padding: 0;
+  min-height: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chips button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#note {
+  margin-top: 20px;
+}
+#note h2:focus {
+  outline: none;
+}
+#note p {
+  margin-top: 8px;
+}
+#from {
+  color: #cfc6ee;
+}
+#lost {
+  color: #ffb3a8;
+  overflow-wrap: anywhere;
+}
+#whole {
+  margin-top: 14px;
+}
+#seen:not(:empty),
+#maps {
+  margin-top: 18px;
+}
+#maps:has(+ #projects:empty) {
+  display: none;
 }
 
 #board {
@@ -493,7 +542,8 @@ button {
   #board {
     min-height: 0;
   }
-  #examples.used {
+  #examples.used,
+  #memory:has(~ #note:not([hidden])) {
     display: none;
   }
   nav {

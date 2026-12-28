@@ -22,6 +22,7 @@
       <a href="#line">The Line</a>
       <a href="#box">Signal box</a>
       <a href="#depot">Depot</a>
+      <a href="#sky">Sky</a>
     </nav>
 
     <aside id="panel">
@@ -78,13 +79,38 @@
             <button>Load</button>
           </div>
         </form>
-        <div id="examples">
+        <div id="examples" class="chips">
           <button type="button">a website that looks beautiful</button>
           <button type="button">find out why a test is flaky</button>
           <button type="button">a phone app for booking a dentist</button>
         </div>
         <p id="sum" role="status"></p>
-        <ol id="picks"></ol>
+        <ol id="picks" class="finds"></ol>
+      </section>
+
+      <section id="sky" class="plate" hidden>
+        <h1>Sky</h1>
+        <p id="memory" role="status">Reading what Claude remembers.</p>
+        <form id="ask">
+          <label for="asked">What does Claude remember about</label>
+          <div class="field">
+            <input id="asked" autocomplete="off" />
+            <button>Look up</button>
+          </div>
+        </form>
+        <article id="note" hidden>
+          <h2 tabindex="-1"></h2>
+          <p id="from"></p>
+          <p id="about-it"></p>
+          <p id="lost"></p>
+          <p id="leads">Follow a line to:</p>
+          <div id="near" class="chips"></div>
+          <button id="whole" type="button">Back to the whole sky</button>
+        </article>
+        <p id="seen" role="status"></p>
+        <ol id="found" class="finds"></ol>
+        <p id="maps">Each constellation is a project:</p>
+        <div id="projects" class="chips"></div>
       </section>
     </aside>
 
