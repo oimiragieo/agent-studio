@@ -76,7 +76,7 @@ function wipe(call) {
       const reach = blastRadius(target);
       if (reach === 'root' || (reach === 'here' && cwd === 'root'))
         return deny(
-          `This would recursively delete ${target}, which reaches a home, system or drive root.`,
+          `This deletes recursively in ${reach === 'here' ? dir : target}, which reaches a home, system or drive root.`,
           'Name the exact directory you mean to remove.'
         );
       if (reach === 'history')

@@ -1,7 +1,6 @@
 // What would the gates have done to sessions that already happened? The honest way to tune one.
 import { createReadStream, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { createInterface } from 'node:readline';
 import { judge } from './gates.js';
 import { claudeHome } from './home.js';
 import { calls, currentTurn, events } from './transcript.js';
@@ -22,12 +21,30 @@ export function transcripts(limit = Infinity, only) {
   return files.sort((a, b) => b.mtimeMs - a.mtimeMs).slice(0, limit);
 }
 
+/**
+ * The lines of a file from a byte onwards. Transcript lines reach megabytes, which
+ * node:readline handles some twenty times slower than looking for the newline bytes.
+ */
+async function* linesOf(path, start = 0) {
+  let held = [];
+  for await (const chunk of createReadStream(path, { start, highWaterMark: 1 << 20 })) {
+    let from = 0;
+    for (let at; (at = chunk.indexOf(10, from)) >= 0; from = at + 1) {
+      held.push(chunk.subarray(from, at));
+      yield Buffer.concat(held).toString('utf8');
+      held = [];
+    }
+    held.push(chunk.subarray(from));
+  }
+  const last = Buffer.concat(held).toString('utf8');
+  if (last) yield last;
+}
+
 /** Yield a transcript one turn at a time, so a gigabyte file never sits in memory. */
 export async function* turns(path) {
   let batch = [];
   let line = 0;
-  const lines = createInterface({ input: createReadStream(path), crlfDelay: Infinity });
-  for await (const text of lines) {
+  for await (const text of linesOf(path)) {
     line++;
     // Cheap filter first: most of a transcript is bookkeeping rows.
     if (!text.includes('"type":"user"') && !text.includes('"type":"assistant"')) continue;
@@ -41,14 +58,17 @@ export async function* turns(path) {
   if (batch.length) yield batch;
 }
 
-/** How often each skill was opened, by name. */
-export async function skillUse(files) {
+/** How often each skill was opened, by name, in the last `bytes` of each transcript. */
+export async function skillUse(files, bytes = Infinity) {
   const used = new Map();
-  for (const { path } of files)
-    for await (const batch of turns(path))
-      for (const { tool, input } of batch)
-        if (tool === 'Skill' && input.skill)
-          used.set(input.skill, (used.get(input.skill) ?? 0) + 1);
+  for (const { path, size = 0 } of files) {
+    for await (const line of linesOf(path, Math.max(0, size - bytes))) {
+      if (!line.includes('"name":"Skill"')) continue;
+      for (const { tool, input: asked } of events([line]))
+        if (tool === 'Skill' && asked.skill)
+          used.set(asked.skill, (used.get(asked.skill) ?? 0) + 1);
+    }
+  }
   return used;
 }
 
