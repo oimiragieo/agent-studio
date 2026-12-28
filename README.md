@@ -1,8 +1,8 @@
 # Agent Studio
 
-A small plugin for Claude Code. It stops real mistakes, learns from past sessions, finds the few skills a job needs, and lets you watch it all run as a model railway.
+A small plugin for Claude Code. It stops real mistakes, learns from past sessions, finds the few skills a job needs, and lets you watch it all from the helm of a steampunk ship.
 
-![Riding along with a session: its train of tool calls steams past a lit house in the evening](docs/yard.jpg)
+![The Bridge: sessions circle a plasma heart in brass rings, their tool calls strike it as lightning, and one of them says it needs you](docs/helm.jpg)
 
 ```
 /plugin marketplace add oimiragieo/agent-studio
@@ -35,16 +35,29 @@ Switch any off in the plugin's settings, under `gates_off`. To see what they wou
 
 ## Skills
 
-| Say                                    | What happens                                                                                                                             |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `/agent-studio:yard`                   | Opens the railway: live sessions to ride along with, a game against the gates, your skills as crates, and Claude's memory as a night sky |
-| `/agent-studio:build a booking page`   | Makes it from start to finish: sized, sliced, tested, reviewed                                                                           |
-| `/agent-studio:pick an online shop`    | Finds the few skills that fit, in the library, in your own skills or in ECC                                                              |
-| `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence                                                         |
-| `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                                                                      |
-| `/agent-studio:inspect`                | Independent agents use, look at and attack your work until a fresh one finds nothing                                                     |
+| Say                                    | What happens                                                                                                         |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `/agent-studio:helm`                   | Opens the heads-up display: live sessions, a game against the gates, all of Claude's memory, and every skill you own |
+| `/agent-studio:build a booking page`   | Makes it from start to finish: sized, sliced, tested, reviewed                                                       |
+| `/agent-studio:pick an online shop`    | Finds the few skills that fit, in the library, in your own skills or in ECC                                          |
+| `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence                                     |
+| `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                                                  |
+| `/agent-studio:inspect`                | Independent agents use, look at and attack your work until a fresh one finds nothing                                 |
 
 Behind them is [the library](library/README.md): one short playbook per topic, merged from the best of [ECC](https://github.com/affaan-m/ECC) and the previous Agent Studio. It takes up no room in your sessions. `pick` and `build` open the few that a job needs, so nothing has to be installed.
+
+## The helm
+
+![The Shield, the Memory and the Armoury](docs/stations.jpg)
+
+Turn the ship with the arrow keys, or drag.
+
+- **Bridge.** Each session is a pod and each tool call a beam into the heart. The agents a session starts fly beside it. Every pod says whether it is running, waiting for an answer, done, or needs you.
+- **Shield.** Claude is about to run a command: let it through, or raise the shield? The real gates decide who was right. You can also try to get one past them.
+- **Memory.** Everything Claude wrote down, as stars. Ask it something and follow the threads.
+- **Armoury.** Every skill you own in one wheel. Say what you want to make, and the few that fit are drawn out.
+
+Three tunes play while you work, and they pick up as your sessions do. Music and sound effects have their own switches (`M` and `E`), and it all works in silence. Everything you hear is synthesised in the page: there are no recordings.
 
 ## Agents
 
@@ -61,13 +74,13 @@ Claude calls these when they fit, or you can ask for one by name.
 
 ## The command line
 
-From a clone, `node cli/studio.js` lists every command: `pick`, `census`, `search`, `replay`, `harvest`, `learn`, `drop`, `forget`, `stale` and `yard`. All but `yard` take `--json`.
+From a clone, `node cli/studio.js` lists every command: `pick`, `census`, `search`, `replay`, `harvest`, `learn`, `drop`, `forget`, `stale` and `helm`. All but `helm` take `--json`.
 
 `census` is a good first one. It shows what your installed skills cost and which of them you ever open. `search "sqlite postgres"` finds what you and Claude said about something in past sessions. `stale` finds memory notes that point at files which are gone.
 
 ## Privacy
 
-Everything runs on your machine and nothing is sent anywhere. The gates log which one fired and when, never the command. The yard listens on `127.0.0.1` only. What Agent Studio keeps is in `~/.claude/agent-studio`, and you can delete it at any time.
+Everything runs on your machine and nothing is sent anywhere. The gates log which one fired and when, never the command. The helm listens on `127.0.0.1` only. What Agent Studio keeps is in `~/.claude/agent-studio`, and you can delete it at any time.
 
 ## Working on it
 
@@ -82,7 +95,7 @@ Load a checkout with `claude --plugin-dir .`. Before you change a gate, run `stu
 | ------------------- | -------------------------------------------------------------------------------------------- |
 | `src/`              | The gates, shell parser, picker and dreaming. The first three do no I/O and run in a browser |
 | `cli/`              | The hook process and the `studio` command                                                    |
-| `yard/`             | The railway. No build step                                                                   |
+| `helm/`             | The heads-up display. No build step                                                          |
 | `skills/` `agents/` | What Claude lists                                                                            |
 | `library/`          | Playbooks that Claude opens when a job needs them                                            |
 | `scripts/channels/` | The Telegram daemon from the previous version, on its own                                    |

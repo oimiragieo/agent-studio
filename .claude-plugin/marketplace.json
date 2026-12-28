@@ -10,8 +10,8 @@
     {
       "name": "agent-studio",
       "source": "./",
-      "description": "Gates that stop real mistakes, memory that dreams, a library of playbooks that costs nothing until used, and a live model railway of your sessions",
-      "version": "4.2.0",
+      "description": "Gates that stop real mistakes, memory that dreams, a library of playbooks that costs nothing until used, and a steampunk heads-up display of your live sessions",
+      "version": "5.0.0",
       "category": "workflow"
     }
   ]

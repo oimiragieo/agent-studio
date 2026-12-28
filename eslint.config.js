@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['yard/vendor/', 'helm/vendor/', '.*/'] },
+  { ignores: ['helm/vendor/', '.*/'] },
   js.configs.recommended,
   {
     languageOptions: { globals: globals.node },
@@ -14,5 +14,5 @@ export default [
     },
   },
   { files: ['**/*.cjs'], languageOptions: { sourceType: 'commonjs' } },
-  { files: ['{yard,helm}/**/*.js'], languageOptions: { globals: globals.browser } },
+  { files: ['helm/**/*.js'], languageOptions: { globals: globals.browser } },
 ];

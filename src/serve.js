@@ -1,4 +1,4 @@
-// Serves the yard to a browser on this machine, and to nobody else.
+// Serves the helm to a browser on this machine, and to nobody else.
 import { createReadStream } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, join } from 'node:path';
@@ -15,9 +15,9 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.woff2': 'font/woff2',
 };
-// The yard runs the real gates and the real picker, so these are served as they are.
+// The helm runs the real gates and the real picker, so these are served as they are.
 const SHARED = new Set(['/src/gates.js', '/src/shell.js', '/src/pick.js']);
-const YARD = /^\/yard\/(?:[\w-]+\/)?[\w-]+(?:\.[\w-]+)*\.(?:html|js|css|woff2)$/;
+const HELM = /^\/helm\/(?:[\w-]+\/)?[\w-]+(?:\.[\w-]+)*\.(?:html|js|css|woff2)$/;
 
 /** Every memory note but the indexes. Links are positions in this list. */
 async function loadNotes() {
@@ -43,20 +43,19 @@ async function loadNotes() {
 }
 
 export function serve({ port = 4175, extra = [] } = {}) {
-  const loadShelf = async () => {
-    // Someone is waiting, and transcripts reach gigabytes, so read only the recent end of each.
-    const used = await skillUse(transcripts(20), 32 * 1024 * 1024);
-    return shelves({ extra }).map(({ name, description, shelf: from }) => ({
+  const loadShelf = () =>
+    shelves({ extra }).map(({ name, description, shelf: from }) => ({
       name,
       description,
       shelf: from,
       cost: listingCost({ name, description, shelf: from }),
-      used: used.get(name) ?? 0,
     }));
-  };
+  // Someone is waiting, and transcripts reach gigabytes, so read only the recent end of each.
+  const loadUsed = async () =>
+    Object.fromEntries(await skillUse(transcripts(20), 32 * 1024 * 1024));
 
   // Lists that take seconds to read, so each is read once.
-  const lists = { '/api/shelf': loadShelf, '/api/notes': loadNotes };
+  const lists = { '/api/shelf': loadShelf, '/api/used': loadUsed, '/api/notes': loadNotes };
   const read = {};
 
   const server = createServer(async (request, response) => {
@@ -87,8 +86,8 @@ export function serve({ port = 4175, extra = [] } = {}) {
       }
       return;
     }
-    const path = pathname === '/' ? '/yard/index.html' : pathname;
-    if (!SHARED.has(path) && !YARD.test(path)) return refuse(404);
+    const path = pathname === '/' ? '/helm/index.html' : pathname;
+    if (!SHARED.has(path) && !HELM.test(path)) return refuse(404);
     response.setHeader('Content-Type', TYPES[extname(path)]);
     response.setHeader('Cache-Control', 'no-cache');
     createReadStream(join(ROOT, path))

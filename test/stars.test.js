@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { constellations } from '../yard/stars.js';
+import { constellations } from '../helm/stars.js';
 
 const make = (project, count, first = 0) =>
   Array.from({ length: count }, (_, i) => ({

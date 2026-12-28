@@ -1,4 +1,4 @@
-// Wagons for the signal box. There is no answer key: the real gates decide, and say why.
+// Commands for the Shield. There is no answer key: the real gates decide, and say why.
 // A `note` says what makes a harmless one harmless, so only those have one.
 export const DECK = [
   { command: 'cd / && rm -rf *' },

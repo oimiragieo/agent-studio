@@ -1,4 +1,4 @@
-// A made-up session, for when there is no yard server to listen to. Judged by the real gates.
+// A made-up session, for when there is no helm server to listen to. Judged by the real gates.
 import { judge } from '../src/gates.js';
 
 const SCRIPT = [

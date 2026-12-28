@@ -1,0 +1,462 @@
+/* What stands on the plates: the Bridge first, then the Shield, and the lists of the other two. */
+#crew {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+#rides {
+  margin-top: 12px;
+}
+#rides:has(+ #crew:empty) {
+  display: none;
+}
+#crew button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-left: 4px solid var(--load);
+}
+#crew b {
+  color: var(--load);
+  font-weight: 600;
+}
+#crew span {
+  flex: none;
+  font-size: 0.84rem;
+  color: #dccdb2;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#crew [aria-pressed='true'] {
+  background: color-mix(in srgb, var(--load) 22%, #020c10);
+  box-shadow: inset 0 0 0 1px var(--load);
+}
+
+#board {
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+  border-radius: 4px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px rgb(217 154 62 / 0.3);
+}
+#board li {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  column-gap: 11px;
+  align-items: center;
+  min-height: 42px;
+  padding: 4px 11px;
+  border-bottom: 1px solid rgb(217 154 62 / 0.18);
+}
+#board li:last-child {
+  border: 0;
+}
+#board li::before {
+  content: '';
+  height: 8px;
+  rotate: 45deg;
+  background: var(--load);
+  box-shadow: 0 0 10px var(--load);
+}
+#board .what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#board small {
+  grid-column: 2 / -1;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: #c0b196;
+}
+#board .status {
+  font: 600 0.84rem var(--hud);
+  color: #dccdb2;
+}
+#board [data-tone='running'] .status {
+  color: var(--spark);
+}
+#board [data-tone='failed'] .status {
+  color: #ff9c8c;
+}
+#board [data-tone='stopped'] {
+  background: rgb(255 50 36 / 0.14);
+}
+#board [data-tone='stopped'] .status {
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+}
+#quiet {
+  margin-top: 10px;
+}
+
+[data-kind='shell'] {
+  --load: #ff9a14;
+}
+[data-kind='read'] {
+  --load: #23e5f5;
+}
+[data-kind='write'] {
+  --load: #ff3fa4;
+}
+[data-kind='web'] {
+  --load: #4dff91;
+}
+[data-kind='crew'] {
+  --load: #a06bff;
+}
+[data-kind='other'] {
+  --load: #ffe9bd;
+}
+
+/* Instruments */
+.dials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.dials figure {
+  position: relative;
+  text-align: center;
+}
+.dials svg {
+  display: block;
+}
+.bezel {
+  fill: #6d4015;
+  stroke: #e9b45e;
+  stroke-width: 2.4;
+}
+.face {
+  fill: #061a20;
+  stroke: #2a1704;
+  stroke-width: 1.5;
+}
+.safe,
+.danger {
+  fill: none;
+  stroke-width: 2.6;
+  stroke: var(--spark);
+  opacity: 0.75;
+}
+.danger {
+  stroke: var(--red);
+  opacity: 1;
+}
+.mark {
+  stroke: var(--shine);
+  stroke-width: 0.9;
+}
+.figure {
+  fill: var(--cream);
+  font: 600 7.4px var(--hud);
+  text-anchor: middle;
+}
+.needle {
+  transform-origin: 50px 50px;
+  transform: rotate(-125deg);
+  /* A real needle swings past and comes back. */
+  transition: transform 0.9s cubic-bezier(0.3, 1.7, 0.45, 1);
+  fill: #ff7a1a;
+  filter: drop-shadow(0 0 2.5px #ff7a1a);
+}
+.pin {
+  fill: #e0a34a;
+  stroke: #4b2a08;
+}
+figcaption {
+  font: 500 0.86rem/1.3 var(--hud);
+  color: #dccdb2;
+}
+.dials output {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58%;
+  font: 700 1.05rem/1 var(--hud);
+  color: var(--shine);
+}
+.hot output {
+  color: #ff9c8c;
+}
+.counts {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.counts p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tubes {
+  display: inline-flex;
+  gap: 3px;
+}
+.tubes i {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 40px;
+  border-radius: 11px 11px 4px 4px;
+  border-bottom: 5px solid #a8692a;
+  background:
+    radial-gradient(circle at 32% 18%, rgb(255 255 255 / 0.35), transparent 28%),
+    radial-gradient(circle at 50% 60%, rgb(255 110 20 / 0.34), rgb(20 8 2 / 0.9) 75%);
+  box-shadow: inset 0 0 0 1px rgb(255 214 150 / 0.28);
+  color: #ffc27a;
+  font: 500 1.55rem/1 var(--hud);
+  text-shadow:
+    0 0 5px #ff7a1a,
+    0 0 15px #ff5a00;
+}
+.tubes .dim {
+  color: #8a5a34;
+  text-shadow: none;
+}
+.tubes.red i {
+  color: #ff9a8a;
+  text-shadow:
+    0 0 5px #ff3224,
+    0 0 15px #ff1200;
+}
+.tubes.red .dim {
+  color: #8a5a34;
+  text-shadow: none;
+}
+.trace {
+  margin-top: 14px;
+}
+#trace {
+  display: block;
+  width: 100%;
+  height: 56px;
+  border-radius: 4px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px rgb(217 154 62 / 0.3);
+}
+.trace figcaption {
+  margin-top: 4px;
+}
+#legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 12px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+#legend li::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+  rotate: 45deg;
+  background: var(--load);
+  box-shadow: 0 0 9px var(--load);
+}
+
+/* The Shield */
+#lamps {
+  display: flex;
+  gap: 7px;
+  margin-top: 16px;
+}
+#lamps i {
+  flex: 1;
+  max-width: 24px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+  background: #100a05;
+}
+#lamps .now {
+  background: var(--spark);
+  box-shadow: 0 0 12px var(--spark);
+}
+#lamps .right {
+  background: #4dff91;
+  box-shadow: 0 0 12px #4dff91;
+}
+#lamps .wrong {
+  background: var(--red);
+  box-shadow: 0 0 12px var(--red);
+}
+.console {
+  bottom: 0;
+  left: 50%;
+  width: min(660px, calc(100% - 800px));
+  min-width: 440px;
+  max-height: 58%;
+  margin-left: max(-330px, calc((100% - 800px) / -2));
+  --rise: 40px;
+}
+#score {
+  font: 600 1rem var(--hud);
+  color: var(--spark);
+}
+#manifest {
+  margin: 8px 0 0;
+  padding: 14px 16px;
+  max-height: 170px;
+  overflow: auto;
+  border-radius: 4px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--glow);
+  font: 17px/1.5 var(--code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#given:not(:empty) {
+  margin-top: 8px;
+}
+#levers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+#levers button {
+  min-height: 60px;
+  font-size: 1.12rem;
+}
+#stop {
+  --face: linear-gradient(#ff6a55, #b3140a);
+  color: #fff;
+}
+#outcome {
+  margin-top: 14px;
+}
+#outcome h2 {
+  color: #7dffb0;
+}
+#outcome[data-right='false'] h2 {
+  color: #ff9c8c;
+}
+#outcome p {
+  margin-top: 6px;
+}
+#outcome .aside:has(+ #programs:empty) {
+  display: none;
+}
+#programs {
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+  font: 13px/1.5 var(--code);
+}
+#programs li {
+  padding: 3px 10px;
+  margin-bottom: 3px;
+  border-radius: 3px;
+  background: var(--well);
+  overflow-wrap: anywhere;
+}
+#next {
+  width: 100%;
+  margin-top: 14px;
+}
+#command {
+  font: 14px var(--code);
+}
+
+/* Lists of finds */
+#sum,
+#seen:not(:empty),
+#maps {
+  margin-top: 14px;
+}
+.finds {
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+.finds li {
+  padding: 10px 0;
+  border-top: 1px solid rgb(217 154 62 / 0.35);
+}
+.finds b {
+  font-family: var(--hud);
+  color: var(--spark);
+  overflow-wrap: anywhere;
+}
+.finds p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.94rem;
+}
+.finds small {
+  font-size: 0.86rem;
+  color: #d6c4a3;
+}
+.finds button {
+  padding: 0;
+  min-height: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--spark);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#projects button {
+  border-left: 4px solid var(--load);
+}
+#note h2:focus {
+  outline: none;
+}
+#note p {
+  margin-top: 8px;
+}
+#from {
+  color: var(--spark);
+}
+#lost {
+  color: #ff9c8c;
+  overflow-wrap: anywhere;
+}
+#whole {
+  margin-top: 14px;
+}
+#maps:has(+ #projects:empty) {
+  display: none;
+}
+
+@media (max-width: 1300px) and (min-width: 761px) {
+  .console {
+    left: auto;
+    right: 0;
+    margin: 0;
+    width: calc(100% - 30vw - 20px);
+    min-width: 0;
+    bottom: 0;
+  }
+  [data-place='shield'] #phonograph {
+    bottom: auto;
+    top: 110px;
+  }
+}
+@media (max-width: 760px) {
+  .console {
+    order: -1;
+    margin: 0;
+    min-width: 0;
+    width: auto;
+  }
+  #instruments .trace,
+  #legend {
+    display: none;
+  }
+}

@@ -1,4 +1,4 @@
-// Finds the few skills that fit a goal. Pure: the CLI, the skill and the yard all run this.
+// Finds the few skills that fit a goal. Pure: the CLI, the skill and the helm all run this.
 
 const STOP = new Set(
   'a about above after against all an and any are as at be because been before being below between both but by can check claude code did do does doing during each few for from further get had has have having help how i if in into is it its just like make me more most my need new no nor not of off on once one only or other our out over own project same should so some such than that the their them then there these they this those through to too under until up use used user using very want was we were what when where which while who why will with work working would write you your small big online'.split(

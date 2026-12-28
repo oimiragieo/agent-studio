@@ -102,12 +102,16 @@ export async function search(phrase, files, limit = 20) {
 }
 
 /** The transcripts of the agents a session started. */
-function agentsOf({ path }) {
+export function agentsOf({ path }) {
   const dir = join(path.slice(0, -'.jsonl'.length), 'subagents');
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter(name => name.endsWith('.jsonl'))
-    .map(name => ({ path: join(dir, name), size: statSync(join(dir, name)).size }));
+    .map(name => {
+      const path = join(dir, name);
+      const { size, mtimeMs, birthtimeMs } = statSync(path);
+      return { path, agent: name.slice(0, -6), size, mtimeMs, birthtimeMs };
+    });
 }
 
 /**
