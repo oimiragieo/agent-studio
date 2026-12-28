@@ -259,7 +259,8 @@ function skipchecks(call) {
 }
 
 function namespace(call) {
-  if (call.platform !== 'win32' || SHELL_TOOLS[call.tool]) return;
+  // A path given to an MCP server may be on another machine.
+  if (call.platform !== 'win32' || SHELL_TOOLS[call.tool] || /^mcp__/.test(call.tool)) return;
   const path = String(call.input.file_path ?? call.input.notebook_path ?? call.input.path ?? '');
   const drive = /^\/(?:mnt\/)?([a-z])\//i.exec(path);
   if (drive)
@@ -271,6 +272,17 @@ function namespace(call) {
     return deny(
       `File tools do not understand ${path.startsWith('~') ? '"~"' : 'Git Bash’s /tmp'} on Windows.`,
       'Run cygpath -w on the path in Bash and use the result.'
+    );
+  const name = path.split(/[\\/]/).pop();
+  if (call.tool === 'Write' && /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(name))
+    return deny(
+      `Windows keeps the name "${name}" for a device, so git and most programs could not open or delete the file.`,
+      'Choose another name.'
+    );
+  if (call.tool === 'Write' && /^[^:]{2,}:/.test(name))
+    return deny(
+      `On Windows the text would vanish into a hidden stream of a file called "${name.split(':')[0]}".`,
+      'Leave the colon out of the name.'
     );
 }
 
@@ -349,6 +361,39 @@ function repeat(call) {
     );
 }
 
+const NO_ANSWER =
+  /\btimed? ?out\b|ETIMEDOUT|ECONNRESET|socket hang up|\b50[234] (?:bad|service|gateway)/i;
+const SENDS = /^mcp__.*_(create|send|post|publish|submit|reply|forward|pay|charge|order|book)/i;
+
+/** Whether a call puts something in front of other people, where doing it twice shows. */
+function sends(call) {
+  if (SENDS.test(call.tool)) return true;
+  return shellCommands(call).some(({ argv }) => {
+    const name = programName(argv[0]);
+    const verb = argv.slice(1).filter(a => !a.startsWith('-'));
+    if (name === 'gh') return /^(create|comment|review)$/.test(verb[1]);
+    if (/^(npm|pnpm|yarn|cargo)$/.test(name)) return verb[0] === 'publish';
+    if (name === 'twine') return verb[0] === 'upload';
+    return (
+      name === 'curl' &&
+      argv.some(a => /^(-XPOST|POST|-d|--data(-\w+)?|--json|-F|--form)$/.test(a)) &&
+      !argv.some(a => /\/\/(localhost|127\.)/.test(a))
+    );
+  });
+}
+
+// NOCA keeps "unknown" apart from "failed": without an answer, it may well have happened.
+function resend(call) {
+  const last = call.history?.at(-1);
+  if (!last || last.tool !== call.tool) return;
+  if (JSON.stringify(last.input) !== JSON.stringify(call.input)) return;
+  if (NO_ANSWER.test(String(last.result ?? '').slice(0, 600)) && sends(call))
+    return ask(
+      'This was just sent and no answer came back, so it may already have happened.',
+      'Look first whether it did. Send it again only if it did not.'
+    );
+}
+
 // ── end of turn ─────────────────────────────────────────────────────────────
 
 const prose = text =>
@@ -400,11 +445,20 @@ const SEARCH = /\b(rg|grep|find|ls|fd|ag|git grep|Get-ChildItem|Select-String)\b
 
 /** Proof may also arrive as output: from a script, a watcher or another agent. */
 const REPORTED =
-  /\b(pass(?:ed|es|ing)?|succe(?:ss|eded)|ok|green|clean|0 (?:fail\w*|errors?|problems))\b|✓|✔/i;
+  /\b(pass(?:ed|es|ing)?|succe(?:ss|eded)|green|clean|0 (?:fail\w*|errors?|problems))\b|✓|✔/i;
+const EDITS = /^(Write|(Multi|Notebook)?Edit)$/;
+const NOT_CODE = /\.(mdx?|txt|rst|jpe?g|png|svg)$|[\\/](te?mp|scratchpad)[\\/]/i;
 
 function unproven(turn) {
-  const ran = turn.tools.filter(t => SHELL_TOOLS[t.tool]).map(t => String(t.input.command ?? ''));
-  const reported = [turn.told, ...turn.tools.map(t => t.result)].some(o => REPORTED.test(o ?? ''));
+  // A check that ran before the last change says nothing about what is there now.
+  const edited = turn.tools.findLastIndex(
+    t => EDITS.test(t.tool) && !t.failed && !NOT_CODE.test(t.input.file_path ?? '')
+  );
+  const commandsOf = tools =>
+    tools.filter(t => SHELL_TOOLS[t.tool] && !t.failed).map(t => String(t.input.command ?? ''));
+  const since = turn.tools.slice(edited + 1);
+  const ran = commandsOf(since);
+  const reported = [turn.told, ...since.map(t => t.result)].some(o => REPORTED.test(o ?? ''));
   const spoken = sentences(turn.text).filter(
     s =>
       !/\b(should|would|will|once|if|until|when|expect|unless|subject to|depends|need|did(?: not|n't)|have(?: not|n't)|not)\b/i.test(
@@ -414,12 +468,14 @@ function unproven(turn) {
   for (const [claim, proof, label] of RAN)
     if (!reported && spoken.some(s => claim.test(s)) && !ran.some(c => proof.test(c)))
       return deny(
-        `You said ${label}, and no command in this turn could have shown it.`,
+        commandsOf(turn.tools).some(c => proof.test(c))
+          ? `You said ${label}, but ${turn.tools[edited].input.file_path.split(/[\\/]/).pop()} changed after the last command that could have shown it.`
+          : `You said ${label}, and no command in this turn could have shown it.`,
         'Run it now and report what it printed, or say plainly that you did not run it.'
       );
   const searched =
     turn.tools.some(t => ['Grep', 'Glob', 'Agent', 'Task', 'LSP'].includes(t.tool)) ||
-    ran.some(c => SEARCH.test(c));
+    turn.tools.some(t => SHELL_TOOLS[t.tool] && SEARCH.test(t.input.command));
   if (!searched && sentences(turn.text).some(s => ABSENT.test(s)))
     return deny(
       'You said something has no uses, and nothing in this turn searched for them.',
@@ -456,6 +512,7 @@ export const GATES = [
   { id: 'escapes', event: 'PreToolUse', run: escapes, stops: 'Inline scripts that corrupt bytes' },
   { id: 'mute', event: 'PreToolUse', run: mute, stops: 'Checks switched off without a reason' },
   { id: 'repeat', event: 'PreToolUse', run: repeat, stops: 'The same failing call, again' },
+  { id: 'resend', event: 'PreToolUse', run: resend, stops: 'Sending twice what got no answer' },
   { id: 'unproven', event: 'Stop', run: unproven, stops: 'Claims nothing in the turn proved' },
   { id: 'walkpast', event: 'Stop', run: walkpast, stops: 'Defects noticed and left' },
   { id: 'stall', event: 'Stop', run: stall, stops: 'Turns that end by asking to continue' },

@@ -13,21 +13,22 @@ It needs Node 22 or later and installs nothing else.
 
 ## Gates
 
-Eleven checks run before a tool does something, or when Claude says it is finished. They are silent until they stop something, and then they say why and what to do instead.
+Twelve checks run before a tool does something, or when Claude says it is finished. They are silent until they stop something, and then they say why and what to do instead.
 
-| Gate         | What it stops                                                                      |
-| ------------ | ---------------------------------------------------------------------------------- |
-| `wipe`       | Deleting a home, system or drive root, `.git`, or the shared trunk                 |
-| `secrets`    | A live credential written to a file or put in a command                            |
-| `skipchecks` | `--no-verify`                                                                      |
-| `sweep`      | `git add -A`, which also stages scratch files and other agents' half-finished work |
-| `namespace`  | On Windows, a Git Bash or WSL path given to a tool that cannot open it             |
-| `escapes`    | An inline script whose `\b` or `C:\new` would reach the disk as something else     |
-| `mute`       | Switching off a lint rule, a type check or a test without saying why               |
-| `repeat`     | A call that has just failed three times, unchanged                                 |
-| `unproven`   | "All tests pass" when nothing in the turn ran them                                 |
-| `walkpast`   | A defect that was noticed and left                                                 |
-| `stall`      | Ending a turn by asking to do what was already asked for                           |
+| Gate         | What it stops                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| `wipe`       | Deleting a home, system or drive root, `.git`, or the shared trunk                             |
+| `secrets`    | A live credential written to a file or put in a command                                        |
+| `skipchecks` | `--no-verify`                                                                                  |
+| `sweep`      | `git add -A`, which also stages scratch files and other agents' half-finished work             |
+| `namespace`  | On Windows, a path the tool cannot open, or a file name such as `nul` that Windows cannot hold |
+| `escapes`    | An inline script whose `\b` or `C:\new` would reach the disk as something else                 |
+| `mute`       | Switching off a lint rule, a type check or a test without saying why                           |
+| `repeat`     | A call that has just failed three times, unchanged                                             |
+| `resend`     | Opening a pull request, publishing or posting again when the first try got no answer           |
+| `unproven`   | "All tests pass" when nothing ran them since the code last changed                             |
+| `walkpast`   | A defect that was noticed and left                                                             |
+| `stall`      | Ending a turn by asking to do what was already asked for                                       |
 
 They read a command the way a shell does, so `echo "rm -rf /"` is fine and `cd / && rm -rf *` is not. They catch accidents, not someone determined to get around them.
 
