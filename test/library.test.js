@@ -60,6 +60,9 @@ const ASKED = {
   'borrow checker error': 'rust',
   'SwiftUI screen freezes': 'swift',
   'Spring Boot app': 'jvm',
+  'a chatbot that answers from our documents': 'retrieval',
+  'write a better prompt': 'prompting',
+  'connect Claude to our API': 'mcp-server',
 };
 
 // Claude is shown five and chooses, so near the top is found.
