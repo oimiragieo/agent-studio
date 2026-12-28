@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { findSecret, redact } from './gates.js';
 import { claudeHome, studioHome } from './home.js';
 import { turns } from './replay.js';
+import { frontmatter } from './shelf.js';
 import { calls } from './transcript.js';
 
 const TYPES = ['user', 'feedback', 'project', 'reference'];
@@ -32,14 +33,19 @@ export function signature(tool, error = '') {
     .split('\n')
     .map(squash)
     .filter(l => l && !/^exit code \d+$/i.test(l));
-  const line = lines.find(l => /error|fail|not |cannot|denied|blocked/i.test(l)) ?? lines[0];
+  // Prefer the message itself over the source line a stack trace prints above it.
+  const line =
+    lines.find(l => /^[\w.]*(error|exception)\b[^:(]*:/i.test(l)) ??
+    lines.find(l => /error|fail|not |cannot|denied|blocked/i.test(l)) ??
+    lines[0];
   if (!line) return undefined;
   const shape = line
     .replace(/(["'`])[^"'`]{1,200}\1/g, '<text>')
     .replace(/([a-z]:)?[\\/][^\s:,;)]+/gi, '<path>')
     .replace(/\b[\w-]+\.[a-z]{1,5}\b/g, '<file>')
     .replace(/\b[0-9a-f]{7,}\b|\d+/gi, '<n>');
-  return `${tool}: ${shape.slice(0, 110)}`;
+  // Which shell ran a program says nothing about why the program failed.
+  return `${/^(Bash|PowerShell)$/.test(tool) ? 'Shell' : tool}: ${shape.slice(0, 110)}`;
 }
 
 const ledger = () =>
@@ -139,19 +145,18 @@ export async function objections(p) {
   return no;
 }
 
+const HEADER = '# Memory\n\n';
 const indexLine = p => `- [${p.name}](${p.name}.md) — ${p.description}`;
 
 /** Set or remove one note's line in the index, and return the line it had. Other bytes stay. */
 function writeIndex(project, name, line) {
   const path = join(memory(project), 'MEMORY.md');
-  const text = read(path) ?? '# Memory\n\n';
+  const text = read(path) ?? HEADER;
   const own = new RegExp(`^(.*\\]\\(${name}\\.md\\).*)(\\r?\\n|$)`, 'm');
   const old = own.exec(text)?.[1];
-  if (old)
-    writeFileSync(
-      path,
-      text.replace(own, (_, _line, end) => (line ? line + end : ''))
-    );
+  const next = text.replace(own, (_, _line, end) => (line ? line + end : ''));
+  if (old && next === HEADER) rmSync(path);
+  else if (old) writeFileSync(path, next);
   else if (line) writeFileSync(path, `${text}${text.endsWith('\n') ? '' : '\n'}${line}\n`);
   return old;
 }
@@ -180,6 +185,16 @@ export async function learn(p) {
   appendFileSync(ledgerFile(), JSON.stringify(row) + '\n');
   writeFileSync(path, text);
   return { written: true, path };
+}
+
+/** The lesson a dream wrote about this very error, if its note is still there. */
+export function recall(tool, error, project) {
+  const shape = signature(tool, error);
+  if (!shape) return undefined;
+  const row = ledger().findLast(r => r.signature === redact(shape) && r.project === project);
+  const path = row && join(memory(project), `${row.name}.md`);
+  const { description } = frontmatter((path && read(path)) ?? '');
+  return description && { name: row.name, description, path };
 }
 
 /** Undo the last lesson written under a name, unless someone has edited it since. */
