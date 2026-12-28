@@ -30,7 +30,7 @@ export const terms = text =>
     .filter(w => w.length > 1 && !STOP.has(w))
     .map(w => stem(w).replace(/e$/, ''));
 
-/** People name what they want, skills name the trade. These bridge the two, for goals only. */
+/** People name what they want, most skills name the trade. Search for both, in goals only. */
 const TRADE = [
   [/\b(sign(?:ing)?|log(?:ging)?)[ -]?(in|up)s?\b/gi, 'authentication login'],
   [/\b(pay|pays|paying|paid|sell|selling|buy|checkout)\b/gi, 'payment checkout billing'],
@@ -47,7 +47,7 @@ const TRADE = [
   [/\bcommand[ -]line\b/gi, 'cli terminal command'],
   [/\b(slow|faster|speed(?: up)?)\b/gi, 'slow performance'],
 ];
-const inTrade = goal => TRADE.reduce((g, [lay, trade]) => g.replace(lay, trade), goal);
+const inTrade = goal => TRADE.reduce((g, [lay, trade]) => g.replace(lay, `$& ${trade}`), goal);
 
 /** What a description rules out must not count as a match for it. */
 const positive = text =>
@@ -90,8 +90,10 @@ export function pick(goal, skills, { limit = 8 } = {}) {
       total += value;
       hits.push(t);
     }
+    // Of two that fit about equally, the one that costs nothing comes first.
+    const free = doc.skill.shelf === 'library' ? 1.4 : 1;
     // One rare word in common is a coincidence, several are a match.
-    return { total: (total * hits.length) / (hits.length + 1), hits };
+    return { total: (free * total * hits.length) / (hits.length + 1), hits };
   };
 
   const picks = [];
