@@ -14,5 +14,5 @@ export default [
     },
   },
   { files: ['**/*.cjs'], languageOptions: { sourceType: 'commonjs' } },
-  { files: ['yard/**/*.js'], languageOptions: { globals: globals.browser } },
+  { files: ['{yard,helm}/**/*.js'], languageOptions: { globals: globals.browser } },
 ];
