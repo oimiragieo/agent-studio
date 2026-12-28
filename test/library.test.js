@@ -47,6 +47,10 @@ const ASKED = {
   'it works on my machine but crashes sometimes': 'debugging',
   'clean up messy old code without changing what it does': 'refactoring',
   'the page is slow': 'performance',
+  'people log in with Google': 'sign-in',
+  'is this safe, can it be hacked': 'security-review',
+  'our live site is down': 'incident',
+  'delete my account and GDPR': 'personal-data',
 };
 
 test('everyday words find the right playbook', () => {
