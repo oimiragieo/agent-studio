@@ -127,3 +127,55 @@ test('each gate speaks once per turn, and one gate does not silence another', ()
   assert.match(stop(next, session).reason, /^\[stall\]/);
   assert.ok(existsSync(first));
 });
+
+test('after a compaction it hands back what was said, changed and left failing', () => {
+  const ask = { ...user('Blue buttons, and never touch prices.json'), origin: { kind: 'human' } };
+  const edit = {
+    type: 'assistant',
+    message: {
+      content: [
+        { type: 'tool_use', id: 'e', name: 'Edit', input: { file_path: 'src/button.css' } },
+      ],
+    },
+  };
+  const edited = {
+    type: 'user',
+    message: { content: [{ type: 'tool_result', tool_use_id: 'e', content: 'ok' }] },
+  };
+  const transcript_path = transcript(
+    ask,
+    edit,
+    edited,
+    {
+      type: 'attachment',
+      attachment: {
+        type: 'queued_command',
+        commandMode: 'prompt',
+        prompt: 'and keep the old logo',
+        origin: { kind: 'human' },
+      },
+    },
+    runs('a', 'make shop', true),
+    runs('b', 'make', true),
+    runs('c', 'make', false),
+    { ...user('Tool loaded.'), rowSource: 'hook' },
+    user('This session is being continued from a previous conversation. Red buttons.'),
+    ask
+  );
+  const { additionalContext } = hook({
+    hook_event_name: 'SessionStart',
+    source: 'compact',
+    transcript_path,
+  }).hookSpecificOutput;
+  assert.equal(additionalContext.match(/never touch prices\.json/g).length, 1);
+  assert.match(additionalContext, /src\/button\.css/);
+  assert.match(additionalContext, /make shop/);
+  assert.match(additionalContext, /keep the old logo/);
+  assert.doesNotMatch(additionalContext, /"make"|Tool loaded|Red buttons/);
+  assert.ok(additionalContext.includes(transcript_path));
+  const silent = transcript(says('hello'));
+  assert.equal(
+    hook({ hook_event_name: 'SessionStart', source: 'compact', transcript_path: silent }),
+    undefined
+  );
+});

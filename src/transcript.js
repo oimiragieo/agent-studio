@@ -4,6 +4,14 @@
 const INJECTED =
   /^\s*(<(system-reminder|task-notification|local-command|command-name|bash-)|\[SYSTEM NOTIFICATION|\[Request interrupted|Stop hook feedback|Caveat: The messages below|This session is being continued)/;
 
+/** The rows that events() can use. Most of a transcript is bookkeeping. */
+export const SPOKEN = /"type":"(user|assistant|queued_command)"/;
+
+const byHarness = row =>
+  row.isMeta === true ||
+  /^(hook|harness)$/.test(row.rowSource) ||
+  (row.origin?.kind ?? 'human') !== 'human';
+
 const textOf = content =>
   typeof content === 'string'
     ? content
@@ -15,6 +23,8 @@ const textOf = content =>
 /**
  * Flatten a transcript into events, oldest first:
  *   { kind: 'user', text }  { kind: 'text', text }
+ *   { kind: 'aside', text } what a person said without starting a turn: while Claude was
+ *     working, or after the name of a command
  *   { kind: 'call', id, tool, input }  { kind: 'result', id, failed, text }
  */
 export function events(lines) {
@@ -52,9 +62,18 @@ export function events(lines) {
         });
       const text = textOf(content);
       if (!results.length && text) {
-        const injected = row.isMeta === true || INJECTED.test(text);
+        const injected = byHarness(row) || INJECTED.test(text);
         out.push({ kind: injected ? 'injected' : 'user', text, ...at });
+        const typed =
+          /^\s*<command-name>([^<]+)<[\s\S]*<command-args>\s*(\S[\s\S]*?)\s*<\/command-args>/.exec(
+            text
+          );
+        if (typed) out.push({ kind: 'aside', text: `${typed[1]} ${typed[2]}`, ...at });
       }
+    } else if (row.attachment?.type === 'queued_command') {
+      const { prompt, origin, commandMode } = row.attachment;
+      if (commandMode === 'prompt' && origin?.kind === 'human' && textOf(prompt))
+        out.push({ kind: 'aside', text: textOf(prompt), ...at });
     }
   });
   return out;

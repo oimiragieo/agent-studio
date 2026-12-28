@@ -116,7 +116,23 @@ async function postToolUseFailure(payload) {
   };
 }
 
-const HANDLERS = { PreToolUse: preToolUse, PostToolUseFailure: postToolUseFailure, Stop: stop };
+/** Only wired to the start that follows a compaction. */
+async function sessionStart(payload) {
+  const { handoff } = await import('../src/handoff.js');
+  const additionalContext = await handoff(payload.transcript_path);
+  return (
+    additionalContext && {
+      hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext },
+    }
+  );
+}
+
+const HANDLERS = {
+  PreToolUse: preToolUse,
+  PostToolUseFailure: postToolUseFailure,
+  Stop: stop,
+  SessionStart: sessionStart,
+};
 
 try {
   const payload = JSON.parse(readFileSync(0, 'utf8'));

@@ -1,5 +1,5 @@
 {
-  "description": "Agent Studio gates: one process, asked before a tool runs, when one fails and when a turn ends",
+  "description": "Agent Studio gates: one process, asked before a tool runs, when one fails, when a turn ends and after a compaction",
   "hooks": {
     "PreToolUse": [
       {
@@ -31,6 +31,18 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/cli/gate.js\"",
             "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/cli/gate.js\"",
+            "timeout": 60
           }
         ]
       }

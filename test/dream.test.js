@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
 import { drop, forget, harvest, learn, recall, signature } from '../src/dream.js';
-import { transcripts } from '../src/replay.js';
+import { search, transcripts } from '../src/replay.js';
 
 const home = mkdtempSync(join(tmpdir(), 'studio-dream-'));
 process.env.CLAUDE_CONFIG_DIR = home;
@@ -84,6 +84,29 @@ test('a harvest counts separate sessions of one project, and not copies of a ses
     corrections.map(c => c.quote),
     ['no, use the other port']
   );
+});
+
+test('a correction made while Claude is working counts, and another agent talking does not', async () => {
+  const during = (prompt, kind) => ({
+    type: 'attachment',
+    timestamp: time(),
+    attachment: { type: 'queued_command', commandMode: 'prompt', prompt, origin: { kind } },
+  });
+  const command =
+    '<command-name>/goal</command-name>\n<command-args>ship the red shop</command-args>';
+  session('s3', [
+    user('start it'),
+    during("don't install it globally", 'human'),
+    during("don't ask me", 'peer'),
+    user(command),
+  ]);
+  const { corrections } = await harvest(transcripts());
+  const quotes = corrections.map(c => c.quote);
+  assert.ok(quotes.includes("don't install it globally"));
+  assert.ok(!quotes.includes("don't ask me"));
+  const [hit] = await search('red shop', transcripts());
+  assert.equal(hit.quote, '/goal ship the red shop');
+  assert.equal(hit.who, 'person');
 });
 
 test('what a harvest quotes is accepted as evidence', async () => {

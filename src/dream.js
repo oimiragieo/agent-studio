@@ -64,10 +64,12 @@ export async function harvest(files) {
   for (const { path, project, session, mtimeMs } of files) {
     let turn = 0;
     for await (const batch of turns(path)) {
-      const [first] = batch;
-      const correction = turn++ && first.kind === 'user' && CORRECTION.test(first.text);
-      if (correction && first.text.length < 600 && isNew(first.time + first.text))
-        corrections.push({ project, session, line: first.line, quote: redact(squash(first.text)) });
+      // The words that open a session cannot correct anything. Those said halfway often do.
+      const said = batch.filter(e => (e.kind === 'user' && turn) || e.kind === 'aside');
+      turn++;
+      for (const { text, time, line } of said)
+        if (CORRECTION.test(text) && text.length < 600 && isNew(time + text))
+          corrections.push({ project, session, line, quote: redact(squash(text)) });
       for (const call of calls(batch)) {
         const shape = call.failed && signature(call.tool, call.result);
         if (!shape || !isNew(call.id)) continue;
