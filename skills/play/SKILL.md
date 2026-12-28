@@ -41,4 +41,4 @@ It must work by keyboard and at phone width, and hold still for people who ask f
 
 Give them the file and the first thing to try. Do not explain what they are about to find out.
 
-The signal box in `/agent-studio:yard` was made this way: "Most people read a command for frightening words, but the shell runs structure, so `echo \"rm -rf /\"` is harmless and `cd / && rm -rf *` is not."
+The Shield in `/agent-studio:helm` was made this way: "Most people read a command for frightening words, but the shell runs structure, so `echo \"rm -rf /\"` is harmless and `cd / && rm -rf *` is not."

@@ -45,8 +45,8 @@ test('serves the modules the page needs, and nothing else on the disk', async ()
   for (const path of [
     '/src/dream.js',
     '/package.json',
-    '/yard/../package.json',
-    '/yard/%2e%2e/x.js',
+    '/helm/../package.json',
+    '/helm/%2e%2e/x.js',
   ])
     assert.equal(await status(path), 404, path);
 });
@@ -129,6 +129,22 @@ test('streams calls as they are appended, without what people said or any creden
   assert.equal(sent[3].verdict.gate, 'wipe');
   assert.doesNotMatch(raw, /private request/);
   assert.ok(!raw.includes(token.slice(0, 12)));
+});
+
+test('follows the agents a session starts, under that session, without what they were told', async () => {
+  const response = await fetch(`http://127.0.0.1:${port}/api/live`);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let raw = (await reader.read()).value;
+  const dir = join(transcript.slice(0, -'.jsonl'.length), 'subagents');
+  mkdirSync(dir, { recursive: true });
+  const told = row('user', { type: 'text', text: 'my private brief' });
+  writeFileSync(join(dir, 'agent-7.jsonl'), told + call('deep', 'ls'));
+  while (!raw.includes('"id":"deep"')) raw += (await reader.read()).value;
+  await reader.cancel();
+  const event = raw.match(/^data: .*"id":"deep".*$/m)[0];
+  const { session, agent, name } = JSON.parse(event.slice(6));
+  assert.deepEqual([session, agent, name], ['session', 'agent-7', 'app']);
+  assert.doesNotMatch(raw, /private brief/);
 });
 
 test('a session is named after its folder, or the drive when it has none', () => {

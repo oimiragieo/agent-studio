@@ -33,7 +33,7 @@ const HELP = `studio <command>
   stale           memory notes that point at files which are gone
                     --project <name>  only this folder of ~/.claude/projects
 
-  yard            watch your sessions as a model railway, in the browser
+  helm            fly your sessions from a steampunk cockpit, in the browser
                     --port <n>        default 4175
 
   --json          machine-readable output`;
@@ -196,9 +196,9 @@ const commands = {
     );
   },
 
-  async yard() {
+  async helm() {
     const server = await serve({ port: whole('port'), extra: values.from });
-    console.log(`The yard is open at http://localhost:${server.address().port}\nCtrl+C closes it.`);
+    console.log(`The helm is open at http://localhost:${server.address().port}\nCtrl+C closes it.`);
   },
 
   forget() {

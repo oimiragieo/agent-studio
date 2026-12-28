@@ -1,14 +1,23 @@
-// The Sky: every memory note is a star, every project a constellation, every link a line.
+// Memory: every note is a star, every project a cluster of one colour, every link a thread.
 import { pick } from '../src/pick.js';
-import { play } from './sound.js';
+import { seeded } from './forge.js';
 import { constellations } from './stars.js';
 import * as THREE from './vendor/three.js';
 import { still } from './world.js';
 
-const SKY = new THREE.Vector3(0, 19.5, -60);
-const [WIDTH, HEIGHT] = [70, 31];
-const NAMED = 9; // constellations large enough to carry a name
-const [PLAIN, LOST] = [0xdfe8ff, 0xff5a48].map(c => new THREE.Color(c));
+const [WIDTH, HEIGHT] = [44, 18];
+const NAMED = 9; // clusters large enough to carry a name
+const LOST = new THREE.Color('#ff3224');
+const HUES = [
+  '#25f0ff',
+  '#ff5ad1',
+  '#ffb02e',
+  '#8f7bff',
+  '#4dff91',
+  '#ff7a4d',
+  '#5aa0ff',
+  '#f6ff7a',
+];
 
 const starlight = () =>
   new THREE.ShaderMaterial({
@@ -25,13 +34,18 @@ const starlight = () =>
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         float twinkle = 0.86 + 0.14 * sin(time * 1.7 + position.x * 9.0 + position.y * 7.0);
         shine = color * lit * twinkle;
-        gl_PointSize = max(3.0, size * (0.8 + lit * 0.2) * projectionMatrix[1][1] * tall * 0.5 / gl_Position.w);
+        gl_PointSize = max(3.0, size * (0.8 + lit * 0.2) * tall / gl_Position.w);
+        // Far off, on a phone, stars overlap, so each has to shine less.
+        shine *= mix(1.0, clamp(gl_PointSize / 14.0, 0.3, 1.0), step(lit, 1.0));
       }`,
     fragmentShader: `
       varying vec3 shine;
       void main() {
         float d = length(gl_PointCoord - 0.5) * 2.0;
-        float glow = smoothstep(0.34, 0.12, d) + 0.32 * pow(max(0.0, 1.0 - d), 2.5);
+        float glow = smoothstep(0.32, 0.05, d) * 1.6 + 0.3 * pow(max(0.0, 1.0 - d), 2.5);
+        // A star has four points when you look at it through glass.
+        vec2 p = abs(gl_PointCoord - 0.5) * 2.0;
+        glow += 0.5 * smoothstep(0.07, 0.0, min(p.x, p.y)) * pow(max(0.0, 1.0 - d), 2.0);
         gl_FragColor = vec4(shine * glow, 1.0);
       }`,
   });
@@ -52,14 +66,14 @@ const threads = (color, opacity) =>
 const plain = name =>
   name.replace(/^(feedback|project|reference|user)_/, '').replace(/[-_]+/g, ' ');
 
-export function createSky(world, $) {
+export function createMemory({ world, sound, $ }) {
   const group = new THREE.Group();
-  group.position.copy(SKY);
+  group.position.set(2.6, 3, 0);
   group.visible = false;
-  world.scene.add(group);
+  world.stations.memory.add(group);
   const material = starlight();
-  const lines = threads(0x86a8e8, 0);
-  const bright = threads(0xf7c331, 0.75);
+  const lines = threads(0x9a86ff, 0);
+  const bright = threads(0xffd23c, 0.9);
   group.add(lines, bright);
 
   let notes = [];
@@ -76,7 +90,7 @@ export function createSky(world, $) {
   };
 
   function string(mesh, pairs) {
-    const at = pairs.flat().flatMap(i => [map.stars[i].x, map.stars[i].y, 0]);
+    const at = pairs.flat().flatMap(i => [map.stars[i].x, map.stars[i].y, map.stars[i].z]);
     mesh.geometry.dispose();
     mesh.geometry = new THREE.BufferGeometry().setAttribute(
       'position',
@@ -91,26 +105,59 @@ export function createSky(world, $) {
     for (const i of soft) lit.array[i] = 1.3;
     for (const i of strong ?? []) lit.array[i] = 2.2;
     lit.needsUpdate = true;
-    lines.material.opacity = strong ? 0.06 : 0.2;
+    lines.material.opacity = strong ? 0.05 : 0.24;
   }
 
-  function sign({ name, x, y, radius }) {
+  /** A soft cloud behind a cluster, in its colour. */
+  function cloud({ x, y, radius, hue }, i) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    const random = seeded(i + 1);
+    for (let k = 0; k < 14; k++) {
+      const [px, py, r] = [64 + (random() - 0.5) * 56, 64 + (random() - 0.5) * 56, 14 + random() * 22]; // prettier-ignore
+      const fade = ctx.createRadialGradient(px, py, 0, px, py, r);
+      fade.addColorStop(0, 'rgb(255 255 255 / 0.2)');
+      fade.addColorStop(1, 'rgb(255 255 255 / 0)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, 128, 128);
+    }
+    const sprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(canvas),
+        color: hue,
+        opacity: 0.34,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    sprite.scale.setScalar(radius * 4.6);
+    sprite.position.set(x, y, -3.5);
+    return sprite;
+  }
+
+  function sign({ name, x, y, radius, hue }) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    const font = '600 44px Cabin, sans-serif';
+    const font = '500 44px Tektur, sans-serif';
     ctx.font = font;
     canvas.width = ctx.measureText(name).width + 16;
     canvas.height = 60;
     ctx.font = font;
-    ctx.fillStyle = '#c9d6f5';
+    ctx.fillStyle = hue;
+    // A dark edge, because the clouds are often its own colour.
+    ctx.lineWidth = 9;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgb(2 6 24 / 0.85)';
+    ctx.strokeText(name, 8, 44);
     ctx.fillText(name, 8, 44);
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(
       new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false })
     );
-    sprite.scale.set((canvas.width / canvas.height) * 0.95, 0.95, 1);
-    sprite.position.set(x, y - radius - 0.3, 0.1);
+    sprite.scale.set((canvas.width / canvas.height) * 0.8, 0.8, 1);
+    sprite.position.set(x, y - radius - 0.5, 1);
     return sprite;
   }
 
@@ -119,12 +166,18 @@ export function createSky(world, $) {
     if (!response.ok) throw new Error(`the server answered ${response.status}`);
     notes = (await response.json()).map((note, i) => ({ ...note, i, title: plain(note.name) }));
     if (!notes.length) {
-      $('#memory').textContent =
-        'The sky is empty: Claude has not written down anything to remember on this machine yet.';
+      $('#notes').textContent =
+        'Nothing here yet: Claude has not written down anything to remember on this machine.';
       $('#ask').hidden = true;
       return;
     }
     map = constellations(notes, WIDTH, HEIGHT);
+    map.groups.forEach((g, i) => (g.hue = HUES[i % HUES.length]));
+    const hueOf = new Map(map.groups.map(g => [g.name, new THREE.Color(g.hue)]));
+    // The edges curve towards you, and no two stars are at quite the same depth.
+    const random = seeded(3);
+    for (const star of map.stars)
+      star.z = (star.x ** 2 + star.y ** 2) * 0.012 + (random() - 0.5) * 4;
     near = notes.map(() => new Set());
     for (const { i, links } of notes)
       for (const j of links) {
@@ -138,30 +191,32 @@ export function createSky(world, $) {
     attribute(
       'size',
       1,
-      notes.map((_, i) => 0.5 + Math.sqrt(near[i].size) * 0.2)
+      notes.map((_, i) => 0.3 + Math.sqrt(near[i].size) * 0.13)
     );
     attribute('lit', 1, new Float32Array(notes.length));
     attribute(
       'color',
       3,
-      notes.flatMap(n => (n.missing.length ? LOST : PLAIN).toArray())
+      notes.flatMap(n => (n.missing.length ? LOST : hueOf.get(n.project)).toArray())
     );
     points = new THREE.Points(geometry, material);
     points.frustumCulled = false;
-    group.add(points, ...map.groups.slice(0, NAMED).map(sign));
+    group.add(
+      points,
+      ...map.groups.slice(0, 16).map(cloud),
+      ...map.groups.slice(0, NAMED).map(sign)
+    );
     const pairs = notes.flatMap(({ i }) => [...near[i]].filter(j => j > i).map(j => [i, j]));
     string(lines, pairs);
 
     const lost = notes.filter(n => n.missing.length).length;
-    $('#memory').textContent =
+    $('#notes').textContent =
       `${notes.length.toLocaleString('en')} memory notes from ${map.groups.length} projects. ` +
       'Each star is something Claude wrote down to remember, and lines join notes that mention each other.' +
       (lost ? ` The ${lost.toLocaleString('en')} red ones name a file that is gone.` : '');
-    $('#projects').replaceChildren(
-      ...map.groups.map(g => button(`${g.name} ${g.members.length}`, () => visit(g)))
-    );
+    $('#projects').replaceChildren(...map.groups.map(g => project(g)));
 
-    // They rise from the village like sparks from a chimney.
+    // They pour in from behind the ship and find their places.
     const { position } = geometry.attributes;
     light();
     lines.material.opacity = 0;
@@ -169,18 +224,27 @@ export function createSky(world, $) {
       notes.forEach((_, i) => {
         const late = (i * 0.618034) % 1;
         const t = THREE.MathUtils.smootherstep(linear * 1.9 - late * 0.9, 0, 1);
-        const { x, y } = map.stars[i];
-        const sway = Math.sin(t * Math.PI) * Math.sin(i) * 5;
-        position.setXYZ(i, x * t + sway, -SKY.y + 1 + (y + SKY.y - 1) * t, 34 * (1 - t));
+        const { x, y, z } = map.stars[i];
+        const [a, r] = [i * 2.4 + (1 - t) * 5, (1 - t) * 26];
+        position.setXYZ(i, x * t + Math.cos(a) * r, y * t + Math.sin(a) * r, z * t + 30 * (1 - t));
       });
       position.needsUpdate = true;
-      lines.material.opacity = Math.max(0, linear * 5 - 4) * 0.2;
+      lines.material.opacity = Math.max(0, linear * 5 - 4) * 0.24;
     });
     geometry.computeBoundingSphere();
   }
 
-  const look = (star, far) =>
-    world.look('sky', { at: [star.x + SKY.x, star.y + SKY.y, SKY.z], far });
+  /** Fly to a star, a little to one side, so that what is behind it moves. */
+  function look({ x, y, z = 0 }, far) {
+    const high = y + 3;
+    world.look('memory', { from: [x + 2.6 + far * 0.18, high + 0.6, z + far],
+      to: [x + 2.6, high, z], pace: 1.8 }); // prettier-ignore
+  }
+  function project(g) {
+    const b = button(`${g.name} ${g.members.length}`, () => visit(g));
+    b.style.setProperty('--load', g.hue);
+    return b;
+  }
 
   function whole() {
     if (!points) return;
@@ -189,13 +253,14 @@ export function createSky(world, $) {
     $('#found').replaceChildren();
     string(bright, []);
     light();
-    world.look('sky');
+    world.look('memory');
   }
 
   function visit(g) {
     whole();
     light([], g.members);
-    look(g, 14 + g.radius * 5.4);
+    look(g, 4 + g.radius * 3.4);
+    sound.play('star');
   }
 
   /** Fly to a note and show where it leads. */
@@ -207,7 +272,7 @@ export function createSky(world, $) {
       bright,
       others.map(j => [i, j])
     );
-    look(map.stars[i], 34);
+    look(map.stars[i], 10);
     $('#note h2').textContent = title;
     $('#from').textContent = `From ${project}`;
     $('#about-it').textContent = description || 'This note has no description.';
@@ -217,7 +282,12 @@ export function createSky(world, $) {
     $('#near').replaceChildren(...others.map(j => button(notes[j].title, () => open(j))));
     $('#note').hidden = false;
     $('#note h2').focus();
-    play('lever');
+    sound.play('star', near[i].size);
+    world.ripple(
+      points.localToWorld(new THREE.Vector3(...Object.values(map.stars[i]))),
+      '#ffd23c',
+      2
+    );
   }
 
   $('#whole').addEventListener('click', whole);
@@ -260,20 +330,18 @@ export function createSky(world, $) {
   world.onTick((_, clock) => {
     if (!group.visible) return;
     material.uniforms.time.value = still ? 0 : clock;
-    material.uniforms.tall.value = $('#stage').height;
+    material.uniforms.tall.value = world.size();
   });
 
   return {
     show(on) {
       group.visible = on;
       if (!on) return;
-      // There are no stars by day.
-      if ($('#evening').getAttribute('aria-pressed') === 'false') $('#evening').click();
       if (ready) return whole();
       ready = load();
       ready.catch(error => {
-        $('#memory').textContent =
-          `Your notes could not be read: ${error.message}. The sky needs “studio yard” to be running.`;
+        $('#notes').textContent =
+          `Your notes could not be read: ${error.message}. They need “studio helm” to be running.`;
       });
     },
     /** The note under the pointer. */

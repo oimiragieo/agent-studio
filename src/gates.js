@@ -1,5 +1,5 @@
 // The gates. Each one is a pure function: facts in, verdict (or undefined) out.
-// No I/O here, so the hook process and the yard in the browser run exactly this code.
+// No I/O here, so the hook process and the helm in the browser run exactly this code.
 import { commands, programName } from './shell.js';
 
 const deny = (why, fix) => ({ decision: 'deny', why, fix });
