@@ -50,8 +50,10 @@ describe('TimerSource', () => {
     assert.equal(source._matchesCron('*/5 * * * *', 10, 3, 1), false);
   });
 
-  it('fires dispatch when cron matches', (t, done) => {
-    const now = new Date();
+  it('fires dispatch when cron matches', t => {
+    // A fake clock: on the real one the minute can roll over before the tick.
+    const now = new Date(2026, 0, 5, 9, 30);
+    t.mock.timers.enable({ apis: ['setInterval', 'Date'], now });
     const dispatched = [];
     const source = new TimerSource(
       {
@@ -70,13 +72,11 @@ describe('TimerSource', () => {
     ); // Infinity = very idle
 
     source.start();
-    setTimeout(() => {
-      source.stop();
-      assert.ok(dispatched.length >= 1, 'Should have dispatched at least once');
-      assert.equal(dispatched[0].type, 'timer.test-fire');
-      assert.equal(dispatched[0].data.prompt, 'test prompt');
-      done();
-    }, 300);
+    t.mock.timers.tick(100);
+    source.stop();
+    assert.equal(dispatched.length, 1);
+    assert.equal(dispatched[0].type, 'timer.test-fire');
+    assert.equal(dispatched[0].data.prompt, 'test prompt');
   });
 
   it('does not fire when user is active (<5min idle)', (t, done) => {
@@ -105,8 +105,9 @@ describe('TimerSource', () => {
     }, 300);
   });
 
-  it('deduplicates — fires only once per schedule per day', (t, done) => {
-    const now = new Date();
+  it('deduplicates — fires only once per schedule per day', t => {
+    const now = new Date(2026, 0, 5, 9, 30);
+    t.mock.timers.enable({ apis: ['setInterval', 'Date'], now });
     const dispatched = [];
     const source = new TimerSource(
       {
@@ -124,11 +125,9 @@ describe('TimerSource', () => {
     );
 
     source.start();
-    setTimeout(() => {
-      source.stop();
-      assert.equal(dispatched.length, 1, 'Should fire exactly once (deduped)');
-      done();
-    }, 300);
+    t.mock.timers.tick(300);
+    source.stop();
+    assert.equal(dispatched.length, 1, 'Should fire exactly once (deduped)');
   });
 
   it('stop() clears timer', () => {
