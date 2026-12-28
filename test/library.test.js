@@ -44,6 +44,9 @@ const ASKED = {
   'understand this old codebase': 'codebase-onboarding',
   'make my website look less generic': 'visual-design',
   'can blind people use this form': 'accessibility',
+  'it works on my machine but crashes sometimes': 'debugging',
+  'clean up messy old code without changing what it does': 'refactoring',
+  'the page is slow': 'performance',
 };
 
 test('everyday words find the right playbook', () => {
