@@ -47,7 +47,7 @@ When a long conversation is summarised, the same hook hands Claude what a summar
 | `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                                                  |
 | `/agent-studio:inspect`                | Independent agents use, look at and attack your work until a fresh one finds nothing                                 |
 
-Behind them is [the library](library/README.md): one short playbook per topic, merged from the best of [ECC](https://github.com/affaan-m/ECC) and the previous Agent Studio. It takes up no room in your sessions. `pick` and `build` open the few that a job needs, so nothing has to be installed.
+Behind them is [the library](library/README.md): one short playbook per topic, merged from the best of [ECC](https://github.com/affaan-m/ECC), NVIDIA's [NOCA](https://github.com/NVIDIA/NOCA) and the previous Agent Studio. It takes up no room in your sessions. `pick` and `build` open the few that a job needs, so nothing has to be installed.
 
 ## The helm
 

@@ -18,7 +18,11 @@ test('every playbook is one short, complete file that says where it came from', 
     assert.equal(head.name, name);
     assert.match(description, /^Use (when|before|for)/, name);
     assert.ok(description.length <= 420, `${name}: the description is ${description.length} long`);
-    assert.match(head.from, /^(ecc|agent-studio)\/[\w-]+(, (ecc|agent-studio)\/[\w-]+)*$/, name);
+    assert.match(
+      head.from,
+      /^(ecc|agent-studio|noca)\/[\w-]+(, (ecc|agent-studio|noca)\/[\w-]+)*$/,
+      name
+    );
     assert.ok(text.split('\n').length <= 125, `${name} is too long`);
     assert.match(text, /^## Prove it$/m, name);
     // Other files, or machinery of the collections these came from, would be a dead end here.
@@ -79,6 +83,8 @@ const ASKED = {
   'show up on Google': 'seo',
   'interview our users': 'user-research',
   'nobody comes to our new product': 'launch',
+  'click around in a desktop app for me': 'driving-a-computer',
+  'make my private repo public': 'open-source-release',
 };
 
 // Claude is shown five and chooses, so near the top is found.

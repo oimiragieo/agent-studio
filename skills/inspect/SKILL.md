@@ -12,11 +12,13 @@ You made it, so you cannot see it. Others look, you check what they say, and onl
 
 ## 1. Say what it promises
 
-Write three to seven sentences someone could prove wrong: "a second click gets you off the train", "a mistyped option is refused". Take them from the request, not from the code. Note the exact commit or files.
+Write three to seven sentences someone could prove wrong: "a second click gets you off the train", "a mistyped option is refused". Take them from the request, not from the code. Note the exact commit or files. Number them, and use the person's words where you can: a promise you reworded is one you may have shrunk.
 
 ## 2. Send the ones that fit
 
 At the same time, each knowing only what it needs, and never your reasoning or another's findings:
+
+Give the skeptic the **Prove it** part of the playbook for this kind of work as well (`/agent-studio:pick` finds it). Those are ways to check, not extra promises.
 
 | Agent                   | When                | Give it                                                   |
 | ----------------------- | ------------------- | --------------------------------------------------------- |
@@ -31,6 +33,8 @@ Do not edit what they are looking at until all of them have answered.
 ## 3. Judge what comes back
 
 A finding counts when it shows a way to make it happen. Make it happen yourself. What you cannot reproduce goes in the report as unconfirmed, and is not fixed on faith. If it happens and nobody knows why, send `agent-studio:detective`.
+
+Give every numbered promise its own verdict: **held**, **broken** or **unknown**, with the command or picture that shows it. It has to be newer than the last change to that part. A promise without evidence is unknown, however likely it is. When only the evidence is wrong or missing, get the evidence. Do not redo the work.
 
 ## 4. Fix the kind, not the case
 

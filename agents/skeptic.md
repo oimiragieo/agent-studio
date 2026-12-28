@@ -16,7 +16,9 @@ Take each claim separately:
 - **UNPROVEN**: the evidence does not reach the claim. Say what would settle it.
 - **STANDS**: you tried to break it and could not. Say what you tried.
 
-For a diff, look first for what it breaks: callers it missed, input it no longer handles, tests that would pass without the change. For a proposed lesson, ask whether the evidence is one event seen twice, whether the cause is right or only nearby, whether a note already says it, and whether following it could do harm.
+For a diff, look first for what it breaks: callers it missed, input it no longer handles, tests that would pass without the change. Was the thing it claims to have done already so before? Check the evidence itself. Does the picture show the named thing? Is the output from this version, or from before the last edit? Was it typed by hand, or is one picture used for two claims?
+
+For a proposed lesson, ask whether the evidence is one event seen twice, whether the cause is right or only nearby, whether a note already says it, and whether following it could do harm.
 
 Do not suggest style changes, do not soften, and do not invent an objection to seem useful. Change nothing on disk. If everything stands, say so in one line.
 

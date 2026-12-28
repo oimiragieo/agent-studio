@@ -1,7 +1,7 @@
 ---
 name: command-line-tools
 description: Use when writing a script, a tool people run in the terminal (CLI) or a small desktop app, automating a chore, or packaging something people install or double-click on Windows, Mac or Linux. Covers which language and packaging to pick, Bash and PowerShell traps, output and exit codes, Electron and Tauri, installers, signing warnings and testing on a clean machine.
-from: ecc/generating-python-installer, ecc/windows-desktop-e2e, ecc/terminal-opener, agent-studio/powershell-expert, agent-studio/windows-terminal, agent-studio/electron-pro, agent-studio/tauri-desktop-developer
+from: ecc/generating-python-installer, ecc/windows-desktop-e2e, ecc/terminal-opener, agent-studio/powershell-expert, agent-studio/windows-terminal, agent-studio/electron-pro, agent-studio/tauri-desktop-developer, noca/terminal-controller, noca/log-viewer, noca/install-script
 ---
 
 # Command-line tools and small apps
@@ -32,6 +32,9 @@ Ask who runs it, on which systems, how often, and whether they can open a termin
 - Do not take secrets as arguments: they show in process lists and shell history. Use an environment variable, stdin or the system's key store.
 - Put settings in `%APPDATA%` on Windows, `~/Library/Application Support` on Mac, and `$XDG_CONFIG_HOME` or `~/.config` on Linux. Never next to the program: that folder is often read-only or replaced on update.
 - Error text says what failed, with which file, and what to do next. Show the stack trace only with `--verbose`.
+- Text from outside (logs, file names, model output) can move the cursor, fill the clipboard or fake a line. Strip escape sequences, control characters and direction marks before printing. Then hide secrets, and cut last.
+- A status gets a word and a shape, not only a colour, looked up by the whole word: "disconnected" contains "connected". Show an unknown status as unknown, never as good.
+- A live list stops following when the reader scrolls up, and starts again at the end. Keep the selection by id, not by row.
 
 ## Traps across systems
 
@@ -41,6 +44,7 @@ Ask who runs it, on which systems, how often, and whether they can open a termin
 - **Files**: Windows usually cannot delete or replace an open file, ignores case, and forbids names such as `con` and `aux` and characters such as `:`. Use the language's temp folder, not `/tmp`.
 - **Node**: `process.exit()` right after a large write can cut off piped output. Set `process.exitCode` and let it end.
 - **Signals**: Windows has no real SIGTERM. A killed process gets no chance to clean up, so tidy leftovers at the next start.
+- **One shell for many commands**: end each with a random marker that carries the exit code, let one command run at a time, and throw the shell away after a timeout. Otherwise late output lands in the next answer.
 - **Mac**: the system Bash is 3.2, without associative arrays or `mapfile`. `sed -i` needs `''`, and `date -d` and `grep -P` are missing.
 
 ## Bash
@@ -88,4 +92,5 @@ Ask who runs it, on which systems, how often, and whether they can open a termin
 - Try a path with spaces and an accent, a read-only folder, no network, output into a pipe, empty input and Ctrl+C.
 - Check the exit code after a forced failure: `echo $?` in Bash, `$LASTEXITCODE` in PowerShell.
 - Run it twice, then upgrade over the previous version. Settings survive and nothing doubles.
+- Give the installer a changed download, a missing checksum and two checksums for one file, with a working version already there. It must refuse each and leave the old version running.
 - False pass: it runs from the repository. There it finds your `node_modules`, your `PATH` and your login.

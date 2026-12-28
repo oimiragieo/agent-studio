@@ -439,6 +439,12 @@ describe('Dispatcher', () => {
       return { dispatcher: d, sinks: s, memory: m };
     }
 
+    // A task is only spawned some time after enqueue(), so drain() may find nothing to wait for.
+    async function until(happened, limit = 5000) {
+      const end = Date.now() + limit;
+      while (!happened() && Date.now() < end) await new Promise(r => setTimeout(r, 10));
+    }
+
     function makeEvent(text, chatId = '123', user = 'omar') {
       return {
         type: 'telegram.message',
@@ -629,8 +635,7 @@ describe('Dispatcher', () => {
       };
 
       d.enqueue(makeEvent('research'));
-      await d.taskPool.drain();
-      await new Promise(r => setTimeout(r, 100));
+      await until(() => skillExtracted);
 
       assert.ok(skillExtracted, 'Skill extraction should be called');
     });
@@ -656,12 +661,12 @@ describe('Dispatcher', () => {
         child: null,
       });
 
+      const chunks = () => s.telegram.sent.filter(m => m.text.includes('AAA'));
       d.enqueue(makeEvent('big'));
-      await d.taskPool.drain();
-      await new Promise(r => setTimeout(r, 50));
+      await until(() => chunks().length >= 2);
 
       // Should have been chunked
-      const resultMsgs = s.telegram.sent.filter(m => m.text.includes('AAA'));
+      const resultMsgs = chunks();
       assert.ok(resultMsgs.length >= 2, `Expected >= 2 chunks, got ${resultMsgs.length}`);
     });
 
