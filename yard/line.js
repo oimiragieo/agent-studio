@@ -8,11 +8,13 @@ import { Siding, SPEED, Train } from './trains.js';
 
 const COLORS = [0x6e1423, 0x0f5c46, 0x1d4f8c, 0xd98e04];
 const ROWS = 7;
+const small = matchMedia('(max-width: 760px)');
 
 export function createLine(world, $) {
   const trains = new Map();
   const siding = new Siding(world);
   const board = $('#board');
+  let ridden;
   let phase = 0;
   let running = true;
   let shown = true;
@@ -31,7 +33,10 @@ export function createLine(world, $) {
     let train = trains.get(event.session);
     if (!train) {
       if (trains.size === COLORS.length) {
-        const [quietest] = [...trains].sort((a, b) => a[1].heard - b[1].heard)[0];
+        const [quietest] = [...trains]
+          .filter(([id]) => id !== ridden)
+          .sort((a, b) => a[1].heard - b[1].heard)[0];
+        trains.get(quietest).button.remove();
         trains.get(quietest).remove();
         trains.delete(quietest);
       }
@@ -39,6 +44,14 @@ export function createLine(world, $) {
       train = new Train(world, COLORS[slot], phase - (slot * main.length) / COLORS.length);
       train.slot = slot;
       train.engine.visible = shown;
+      train.engine.event = { session: event.session, name: event.name };
+      train.button = document.createElement('button');
+      train.button.type = 'button';
+      train.button.textContent = event.name;
+      train.button.style.setProperty('--load', `#${COLORS[slot].toString(16).padStart(6, '0')}`);
+      train.button.setAttribute('aria-pressed', false);
+      train.button.addEventListener('click', () => ride(event.session));
+      $('#trains').append(train.button);
       trains.set(event.session, train);
     }
     train.heard = performance.now();
@@ -46,30 +59,47 @@ export function createLine(world, $) {
   }
 
   const rows = new Map();
+  /** Show the newest rows, of one session while its train is being ridden. */
+  function tidy() {
+    const counts = new Map();
+    let visible = 0;
+    for (const row of [...board.children]) {
+      const n = (counts.get(row.session) ?? 0) + 1;
+      counts.set(row.session, n);
+      if (n > ROWS || !trains.has(row.session)) {
+        rows.delete(row.call);
+        row.remove();
+      } else
+        row.hidden = (ridden && row.session !== ridden) || ++visible > (small.matches ? 3 : ROWS);
+    }
+    board.classList.toggle('one', trains.size === 1 || Boolean(ridden));
+  }
+
   function announce(event, status, tone) {
     let row = rows.get(event.id);
     if (!row) {
       row = document.createElement('li');
-      row.innerHTML = '<time></time><b></b><span class="what"></span><span class="status"></span>';
+      row.innerHTML = '<span class="what"></span><span class="status"></span><small></small>';
+      row.dataset.kind = kindOf(event.tool);
+      Object.assign(row, { session: event.session, call: event.id });
       board.prepend(row);
       rows.set(event.id, row);
-      const time = new Date(event.time ?? Date.now());
-      const [clock, name, what] = row.children;
-      flap(
-        clock,
-        time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
-      );
-      flap(name, event.name);
-      flap(what, `${event.tool.replace(/^mcp__/, '').replaceAll('_', ' ')} ${event.label}`.trim());
-      what.title = event.label;
-      while (board.children.length > ROWS) {
-        const last = board.lastElementChild;
-        for (const [id, r] of rows) if (r === last) rows.delete(id);
-        last.remove();
-      }
+      const what = event.label || event.tool.replace(/^mcp__/, '').replaceAll('_', ' ');
+      flap(row.children[0], what);
+      row.title = `${event.tool}: ${what}`;
+      row.lastElementChild.textContent = event.name;
+      tidy();
     }
     row.dataset.tone = tone;
-    flap(row.lastElementChild, status);
+    flap(row.children[1], status);
+  }
+
+  /** Climb onto a session's train, or off it when that is the one being ridden. */
+  function ride(session) {
+    ridden = session === ridden ? undefined : session;
+    world.ride(trains.get(ridden)?.engine);
+    for (const [id, { button }] of trains) button.setAttribute('aria-pressed', id === ridden);
+    tidy();
   }
 
   function hear(event) {
@@ -100,7 +130,7 @@ export function createLine(world, $) {
       if (!w) return;
       w.setState(event.failed ? 'failed' : undefined);
       if (!w.event.verdict)
-        announce(w.event, event.failed ? 'Failed' : 'Arrived', event.failed ? 'failed' : 'arrived');
+        announce(w.event, event.failed ? 'Failed' : '', event.failed ? 'failed' : 'arrived');
     }
   }
 
@@ -133,14 +163,16 @@ export function createLine(world, $) {
   return {
     show(on) {
       shown = on;
+      if (!on && ridden) ride(ridden);
       if (on) world.signal.danger = false;
       siding.show(on);
       for (const t of trains.values()) for (const v of [t.engine, ...t.wagons]) v.visible = on;
     },
-    /** The call under the pointer, for the tooltip. */
+    ride,
+    /** The call or the engine under the pointer. */
     at(event) {
-      const wagons = [...[...trains.values()].flatMap(t => t.wagons), ...siding.wagons];
-      let hit = world.pick(event, wagons)?.object;
+      const stock = [...trains.values()].flatMap(t => [t.engine, ...t.wagons]);
+      let hit = world.pick(event, [...stock, ...siding.wagons])?.object;
       while (hit && !hit.event) hit = hit.parent;
       return hit?.event;
     },

@@ -50,6 +50,9 @@ body {
   cursor: grab;
   touch-action: none;
 }
+#stage.over {
+  cursor: pointer;
+}
 #stage:active {
   cursor: grabbing;
 }
@@ -294,38 +297,70 @@ input {
 }
 #board li {
   display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 12px;
-  padding: 5px 12px 6px;
-  font-variant-numeric: tabular-nums;
+  grid-template-columns: 10px 1fr auto;
+  column-gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  padding: 5px 12px;
   border-bottom: 1px solid #2a3037;
+}
+#board li::before {
+  content: '';
+  height: 18px;
+  border-radius: 2px;
+  background: var(--load);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45);
 }
 #board li:last-child {
   border: 0;
 }
-#board time {
+#board .what {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#board small {
+  grid-column: 2 / -1;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  color: #aab2b9;
+}
+#board.one small {
   display: none;
 }
-#board b {
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#board .what {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  font: 12.5px/1.4 var(--code);
-  color: #c9cfd4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 #board .status {
-  grid-row: 1;
-  grid-column: 2;
+  font-size: 0.92rem;
   font-weight: 600;
-  color: #b9e6c9;
+}
+#trains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+#trains button {
+  padding: 6px 13px 6px 10px;
+  min-height: 38px;
+  background: rgb(0 0 0 / 0.3);
+  color: var(--enamel);
+}
+#trains button::before {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--enamel);
+  background: var(--load);
+}
+#trains [aria-pressed='true'] {
+  background: var(--enamel);
+  color: var(--ink);
+}
+#rides {
+  margin-top: 16px;
 }
 #board [data-tone='running'] .status {
   color: var(--yellow);
@@ -360,7 +395,7 @@ input {
   background: var(--load);
 }
 [data-kind='coal'] {
-  --load: #17181a;
+  --load: #5b6167;
 }
 [data-kind='mail'] {
   --load: #d8372c;
@@ -448,7 +483,7 @@ button {
   #board {
     min-height: 0;
   }
-  #board li:nth-child(n + 4) {
+  #examples.used {
     display: none;
   }
   nav {
