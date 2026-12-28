@@ -38,12 +38,13 @@ Switch any off in the plugin's settings, under `gates_off`. To see what they wou
 | Say                                    | What happens                                                                                             |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `/agent-studio:yard`                   | Opens the railway: live sessions to ride along with, a game against the gates, and your skills as crates |
+| `/agent-studio:build a booking page`   | Makes it from start to finish: sized, sliced, tested, reviewed                                           |
 | `/agent-studio:pick an online shop`    | Finds the few skills that fit, in the library, in your own skills or in ECC                              |
 | `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence                         |
 | `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                                      |
 | `/agent-studio:inspect`                | Independent agents use, look at and attack your work until a fresh one finds nothing                     |
 
-Behind them is [the library](library/README.md): one short playbook per topic, merged from the best of [ECC](https://github.com/affaan-m/ECC) and the previous Agent Studio. It takes up no room in your sessions. `pick` opens the few that a job needs, so nothing has to be installed.
+Behind them is [the library](library/README.md): one short playbook per topic, merged from the best of [ECC](https://github.com/affaan-m/ECC) and the previous Agent Studio. It takes up no room in your sessions. `pick` and `build` open the few that a job needs, so nothing has to be installed.
 
 ## Agents
 

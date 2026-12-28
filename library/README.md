@@ -2,7 +2,7 @@
 
 One short playbook per topic, merged from the best of two much larger collections: [ECC](https://github.com/affaan-m/ECC) and the previous Agent Studio. Between them those hold about 670 skills and 184,000 lines.
 
-Claude Code never lists these, so they take up no room in a session. `/agent-studio:pick` finds the few that fit a job and opens them then.
+Claude Code never lists these, so they take up no room in a session. `/agent-studio:pick` and `/agent-studio:build` find the few that fit a job and open them then.
 
 A playbook says only what a strong model would otherwise get wrong, forget or choose differently: traps, numbers, the order of things, and how to prove the result. `from` in each file names what it was made from. `test/library.test.js` keeps them short, findable and free of loose ends.
 

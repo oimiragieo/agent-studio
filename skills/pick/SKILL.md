@@ -74,6 +74,6 @@ Their answers are the go-ahead. Their own skills are already installed, and play
 
 A new skill may not show up by name until the next session. Until then, open its `SKILL.md` and follow it.
 
-Finish in a few lines: up to five things you can now help with in their project, what is not covered, and then start the first step if they asked for the work and not only the choice.
+Finish in a few lines: up to five things you can now help with in their project, what is not covered, and then start the first step with `/agent-studio:build` if they asked for the work and not only the choice.
 
 To see what a whole library costs and which skills are ever opened, run `studio.js census`.
