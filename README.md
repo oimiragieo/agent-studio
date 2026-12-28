@@ -1,3 +1,73 @@
 # Agent Studio
 
-Agent Studio is being rebuilt from the ground up as a small Claude Code plugin. The previous version is preserved at the tag [`v3-legacy`](https://github.com/oimiragieo/agent-studio/tree/v3-legacy).
+A small plugin for Claude Code. It stops real mistakes, learns from past sessions, finds the few skills a job needs, and lets you watch it all run as a model railway.
+
+![The yard in the evening: trains of tool calls circle a lit village](docs/yard.jpg)
+
+```
+/plugin marketplace add oimiragieo/agent-studio
+/plugin install agent-studio@agent-studio
+```
+
+It needs Node 22 or later and installs nothing else.
+
+## Gates
+
+Ten checks run before a tool does something, or when Claude says it is finished. They are silent until they stop something, and then they say why and what to do instead.
+
+| Gate         | What it stops                                                                      |
+| ------------ | ---------------------------------------------------------------------------------- |
+| `wipe`       | Deleting a home, system or drive root, `.git`, or the shared trunk                 |
+| `secrets`    | A live credential written to a file or put in a command                            |
+| `skipchecks` | `--no-verify`                                                                      |
+| `sweep`      | `git add -A`, which also stages scratch files and other agents' half-finished work |
+| `namespace`  | On Windows, a Git Bash or WSL path given to a tool that cannot open it             |
+| `escapes`    | An inline script whose `\b` or `C:\new` would reach the disk as something else     |
+| `repeat`     | A call that has just failed three times, unchanged                                 |
+| `unproven`   | "All tests pass" when nothing in the turn ran them                                 |
+| `walkpast`   | A defect that was noticed and left                                                 |
+| `stall`      | Ending a turn by asking to do what was already asked for                           |
+
+They read a command the way a shell does, so `echo "rm -rf /"` is fine and `cd / && rm -rf *` is not. They catch accidents, not someone determined to get around them.
+
+Switch any off in the plugin's settings, under `gates_off`. To see what they would have stopped in your recent sessions, run `studio replay`.
+
+## Skills
+
+| Say                                    | What happens                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| `/agent-studio:yard`                   | Opens the railway: live sessions, a game against the gates, and your skills as crates |
+| `/agent-studio:pick an online shop`    | Finds the few skills that fit, in your library or a collection such as ECC            |
+| `/agent-studio:dream`                  | Reads recent sessions and writes down lessons, each checked against its evidence      |
+| `/agent-studio:play how B-trees split` | Builds a small working model you can push and break                                   |
+
+There are two agents. `skeptic` attacks a claim it did not make, and `scout` finds things cheaply.
+
+## The command line
+
+From a clone, `node cli/studio.js` lists every command: `pick`, `census`, `replay`, `harvest`, `learn`, `forget` and `yard`. All but `yard` take `--json`.
+
+`census` is a good first one. It shows what your installed skills cost and which of them you ever open.
+
+## Privacy
+
+Everything runs on your machine and nothing is sent anywhere. The gates log which one fired and when, never the command. The yard listens on `127.0.0.1` only. What Agent Studio keeps is in `~/.claude/agent-studio`, and you can delete it at any time.
+
+## Working on it
+
+```
+pnpm install
+pnpm check
+```
+
+Load a checkout with `claude --plugin-dir .`. Before you change a gate, run `studio replay` before and after: a false alarm costs more trust than a miss.
+
+| Folder              | What is in it                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------- |
+| `src/`              | The gates, shell parser, picker and dreaming. The first three do no I/O and run in a browser |
+| `cli/`              | The hook process and the `studio` command                                                    |
+| `yard/`             | The railway. No build step                                                                   |
+| `skills/` `agents/` | What Claude reads                                                                            |
+| `scripts/channels/` | The Telegram daemon from the previous version, on its own                                    |
+
+The previous version is at the tag [`v3-legacy`](https://github.com/oimiragieo/agent-studio/tree/v3-legacy).
