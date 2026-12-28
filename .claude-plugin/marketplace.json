@@ -11,7 +11,7 @@
       "name": "agent-studio",
       "source": "./",
       "description": "Gates that stop real mistakes, memory that dreams, a library of playbooks that costs nothing until used, and a steampunk heads-up display of your live sessions",
-      "version": "5.0.0",
+      "version": "5.1.0",
       "category": "workflow"
     }
   ]
