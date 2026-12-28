@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
-import { forget, harvest, learn, recall, signature } from '../src/dream.js';
+import { drop, forget, harvest, learn, recall, signature } from '../src/dream.js';
 import { transcripts } from '../src/replay.js';
 
 const home = mkdtempSync(join(tmpdir(), 'studio-dream-'));
@@ -172,4 +172,20 @@ test('the next harvest says when a lesson did not take', async () => {
   const { patterns } = await harvest(later);
   assert.equal(patterns[0].lesson, 'quote-the-port');
   assert.equal(patterns[0].since, 1);
+});
+
+test('an idea that was turned down comes back with the reason, and hides no lesson', async () => {
+  const { signature: shape } = (await harvest(transcripts())).patterns[0];
+  const idea = { project: 'app', signature: shape, reason: 'The server says so itself.' };
+  assert.throws(() => drop({ ...idea, reason: '' }), /reason/);
+  assert.throws(() => drop({ ...idea, signature: undefined }), /signature/);
+  assert.throws(() => drop({ ...idea, project: '..' }), /not known/);
+  await learn({ ...lesson, signature: shape });
+  drop(idea);
+  const [found] = (await harvest(transcripts())).patterns;
+  assert.equal(found.dropped, idea.reason);
+  assert.equal(found.lesson, undefined);
+  assert.equal(recall('Bash', ERROR(9), 'app').name, lesson.name);
+  forget(lesson.name);
+  assert.equal((await harvest(transcripts())).patterns[0].dropped, idea.reason);
 });

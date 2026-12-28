@@ -92,11 +92,11 @@ export async function harvest(files) {
   const patterns = [...seen.values()]
     .filter(p => p.sessions.length > 1)
     .map(p => {
-      const lesson = learned.findLast(l => l.signature === p.signature && l.project === p.project);
-      if (!lesson) return p;
+      const last = learned.findLast(l => l.signature === p.signature && l.project === p.project);
+      if (!last) return p;
       // A lesson that changed nothing should be rewritten or dropped, not written twice.
-      const since = p.sessions.filter(s => s.when > Date.parse(lesson.time)).length;
-      return { ...p, lesson: lesson.name, since };
+      const since = p.sessions.filter(s => s.when > Date.parse(last.time)).length;
+      return { ...p, lesson: last.name, dropped: last.dropped, since };
     })
     .sort((a, b) => b.sessions.length - a.sessions.length || b.times - a.times);
   return { sessions: files.length, patterns, corrections };
@@ -116,6 +116,12 @@ async function recorded({ session, line, quote }, project) {
   return undefined;
 }
 
+/** A lesson belongs to the project it came from, so that project has to exist here. */
+const known = project =>
+  /^[\w.-]+$/.test(project ?? '') &&
+  !/^(_global|\.+)$/.test(project) &&
+  existsSync(join(claudeHome(), 'projects', project));
+
 /** Why a proposed lesson may not be written, or an empty list. */
 export async function objections(p) {
   const no = [];
@@ -125,9 +131,8 @@ export async function objections(p) {
   need(p.description && !/\n/.test(p.description), 'description must be one line');
   need(p.body?.trim() && p.body.length <= 4000, 'body must be 1 to 4000 characters');
   need(!findSecret(`${p.description}\n${p.body}`), 'it contains a credential');
-  // A lesson belongs to the project it came from. Evidence is looked up there, never taken on trust.
-  const known = /^[\w.-]+$/.test(p.project ?? '') && !/^(_global|\.+)$/.test(p.project);
-  need(known && existsSync(join(claudeHome(), 'projects', p.project)), 'project is not known here');
+  // Evidence is looked up in that project, never taken on trust.
+  need(known(p.project), 'project is not known here');
   if (no.length) return no;
 
   const evidence = Array.isArray(p.evidence) ? p.evidence : [];
@@ -187,11 +192,28 @@ export async function learn(p) {
   return { written: true, path };
 }
 
+/** Remember that an idea was turned down and why, so that no later dream pays to judge it again. */
+export function drop({ project, signature: shape, reason }) {
+  if (!known(project)) throw new Error('project is not known here');
+  if (!shape) throw new Error('signature is missing: copy it from the harvest pattern');
+  if (!reason?.trim()) throw new Error('reason is missing: say why it was turned down');
+  mkdirSync(studioHome(), { recursive: true });
+  const row = {
+    time: new Date().toISOString(),
+    project,
+    signature: shape,
+    dropped: redact(reason),
+  };
+  appendFileSync(ledgerFile(), JSON.stringify(row) + '\n');
+}
+
 /** The lesson a dream wrote about this very error, if its note is still there. */
 export function recall(tool, error, project) {
   const shape = signature(tool, error);
   if (!shape) return undefined;
-  const row = ledger().findLast(r => r.signature === redact(shape) && r.project === project);
+  const row = ledger().findLast(
+    r => r.name && r.signature === redact(shape) && r.project === project
+  );
   const path = row && join(memory(project), `${row.name}.md`);
   const { description } = frontmatter((path && read(path)) ?? '');
   return description && { name: row.name, description, path };

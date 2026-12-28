@@ -57,7 +57,7 @@ Claude calls these when they fit, or you can ask for one by name.
 
 ## The command line
 
-From a clone, `node cli/studio.js` lists every command: `pick`, `census`, `search`, `replay`, `harvest`, `learn`, `forget` and `yard`. All but `yard` take `--json`.
+From a clone, `node cli/studio.js` lists every command: `pick`, `census`, `search`, `replay`, `harvest`, `learn`, `drop`, `forget` and `yard`. All but `yard` take `--json`.
 
 `census` is a good first one. It shows what your installed skills cost and which of them you ever open. `search "sqlite postgres"` finds what you and Claude said about something in past sessions.
 
